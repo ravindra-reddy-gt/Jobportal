@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <title>Request Submitted · NextHire</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css" />
+</head>
+<body>
+  <div class="nav">
+    <a th:href="@{/home}"><b>NextHire</b></a>
+  </div>
+  <div class="container">
+    <h2 class="h1">Thank you</h2>
+    <p>Your employer verification request has been submitted and is pending admin review.</p>
+    <p>You'll be able to access the HR dashboard once approved.</p>
+    <p style="margin-top:12px">
+      <a class="btn secondary" th:href="@{/home}">Back to Home</a>
+    </p>
+  </div>
+</body>
+</html>

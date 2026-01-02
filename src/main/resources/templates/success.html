@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <title>Success</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css" />
+</head>
+<body>
+  <div class="nav">
+    <a th:href="@{/home}"><b>NextHire</b></a>
+    <a th:href="@{/addjob}">Add Job</a>
+    <a th:href="@{/viewalljobs}">View All Jobs</a>
+    <a th:href="@{/dashboard/user}">User Dashboard</a>
+    <a th:href="@{/dashboard/hr}">HR Dashboard</a>
+    <a th:href="@{/dashboard/admin}">Admin Dashboard</a>
+  </div>
+  <div class="container">
+    <h2 class="h1">Job saved successfully.</h2>
+    <p>
+      <a class="btn" th:href="@{/viewalljobs}">View all jobs</a>
+      <a class="btn secondary" style="margin-left:8px" th:href="@{/addjob}">Add another</a>
+    </p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard · NextHire</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/modern-styles.css}" href="/css/modern-styles.css" />
+  <style>
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Modern Navbar -->
+  <nav class="navbar-modern">
+    <div class="container-modern" style="max-width: 1400px; padding: 0 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <a class="navbar-brand" th:href="@{/home}">
+          <i class="bi bi-briefcase-fill"></i> NextHire
+        </a>
+        <ul class="navbar-nav" style="flex-direction: row;">
+          <li><a class="nav-link" th:href="@{/viewalljobs}">Browse Jobs</a></li>
+          <li sec:authorize="isAuthenticated()" style="display: flex; align-items: center; gap: 1rem;">
+            <div class="avatar" style="background: linear-gradient(135deg, #ef4444, #dc2626);">A</div>
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+              <button class="btn-modern btn-outline-modern" type="submit" style="padding: 0.5rem 1rem;">Logout</button>
+    </form>
+          </li>
+        </ul>
+      </div>
+  </div>
+  </nav>
+
+  <div class="container-modern fade-in">
+    <!-- Flash Messages -->
+    <div th:if="${message}" class="card-modern" style="border-left: 4px solid var(--color-success); margin-bottom: 1rem; background: #f0fdf4;">
+      <p style="margin: 0; color: #065f46;" th:text="${message}">Message</p>
+    </div>
+
+    <!-- Welcome Header -->
+    <div style="margin-bottom: 2rem; padding: 2rem; background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%); border-radius: var(--radius); color: white;">
+      <h1 style="color: white; margin-bottom: 0.5rem; font-size: 2.5rem;">
+        Admin Overview 👋
+      </h1>
+      <p style="color: rgba(255,255,255,0.9); margin-bottom: 1.5rem;">Manage users, employers, and platform settings</p>
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a class="btn-modern" style="background: white; color: var(--color-primary);" th:href="@{/admin/employers/requests}">
+          <i class="bi bi-shield-check"></i> Review HR Requests
+        </a>
+        <a class="btn-modern" style="background: rgba(255,255,255,0.2); color: white; border: 2px solid white;" th:href="@{/admin/users}">
+          <i class="bi bi-people"></i> Manage Users
+        </a>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid-modern" style="margin-bottom: 2rem;">
+      <div class="stats-card">
+        <div class="stats-number" th:text="${totalUsers}">0</div>
+        <div class="stats-label">Total Users</div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-number" th:text="${employers}">0</div>
+        <div class="stats-label">Employers</div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-number" th:text="${activeJobs}">0</div>
+        <div class="stats-label">Active Jobs</div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-number" th:text="${pendingVerifications}">0</div>
+        <div class="stats-label">Pending Verifications</div>
+      </div>
+    </div>
+
+    <!-- Moderation Queue -->
+    <h2 style="margin-bottom: 1.5rem; margin-top: 2rem;">Moderation Queue</h2>
+    <div class="grid-modern">
+      <div class="card-modern">
+        <div class="card-icon" style="background: linear-gradient(135deg, var(--color-primary), #2563eb);">
+          <i class="bi bi-shield-check" style="color: white;"></i>
+        </div>
+        <h3 style="margin-bottom: 0.75rem;">HR (Employer) Requests</h3>
+        <p style="color: #666; margin-bottom: 1.5rem;">Approve or reject employer access with documents.</p>
+        <a class="btn-modern btn-primary-modern" th:href="@{/admin/employers/requests}" style="width: 100%; justify-content: center;">
+          <i class="bi bi-clipboard-check"></i> Open Requests
+        </a>
+      </div>
+
+      <div class="card-modern">
+        <div class="card-icon" style="background: linear-gradient(135deg, #22c55e, #16a34a);">
+          <i class="bi bi-building-check" style="color: white;"></i>
+        </div>
+        <h3 style="margin-bottom: 0.75rem;">Company Verification</h3>
+        <p style="color: #666; margin-bottom: 1.5rem;">Review documents and approve company verifications.</p>
+        <a class="btn-modern" style="background: #22c55e; color: white; width: 100%; justify-content: center;" th:href="@{/admin/company-verification}">
+          <i class="bi bi-file-check"></i> Open Verification
+        </a>
+      </div>
+
+      <div class="card-modern">
+        <div class="card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+          <i class="bi bi-flag" style="color: white;"></i>
+        </div>
+        <h3 style="margin-bottom: 0.75rem;">Flagged Job Posts</h3>
+        <p style="color: #666; margin-bottom: 1.5rem;">Investigate and take action on flagged content.</p>
+        <a class="btn-modern" style="background: #f59e0b; color: white; width: 100%; justify-content: center;" th:href="@{/admin/flagged-jobs}">
+          <i class="bi bi-exclamation-triangle"></i> Open Flagged
+        </a>
+      </div>
+
+      <div class="card-modern">
+        <div class="card-icon" style="background: linear-gradient(135deg, var(--color-accent), #00a693);">
+          <i class="bi bi-graph-up-arrow" style="color: white;"></i>
+        </div>
+        <h3 style="margin-bottom: 0.75rem;">Reports</h3>
+        <p style="color: #666; margin-bottom: 1.5rem;">View usage, growth, and conversion analytics.</p>
+        <a class="btn-modern btn-accent-modern" th:href="@{/admin/reports}" style="width: 100%; justify-content: center;">
+          <i class="bi bi-bar-chart"></i> Open Reports
+        </a>
+      </div>
+    </div>
+
+    <!-- User Chat Support Section -->
+    <h2 style="margin-bottom: 1.5rem; margin-top: 2rem;">
+      User Chat Support
+      <span id="adminChatBadge" style="display: none; margin-left: 0.75rem; background: #ef4444; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem; font-weight: 600; animation: pulse 2s infinite;">
+        <i class="bi bi-bell-fill"></i> <span id="adminChatBadgeCount">0</span> new
+      </span>
+    </h2>
+    <div class="card-modern" style="margin-bottom: 2rem;">
+      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+        <div class="card-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5); position: relative;">
+          <i class="bi bi-chat-dots" style="color: white;"></i>
+          <span id="adminChatIconBadge" style="display: none; position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+            <span id="adminChatIconBadgeCount">0</span>
+          </span>
+        </div>
+        <div>
+          <h2 style="margin: 0; margin-bottom: 0.25rem;">Chat Support</h2>
+          <p style="margin: 0; color: #666; font-size: 0.9rem;">Chat with any registered user</p>
+        </div>
+      </div>
+      
+      <div th:if="${allUsers != null and !allUsers.isEmpty()}" class="grid-modern">
+        <div class="card-modern chat-user-card" th:each="user : ${allUsers}" th:attr="data-user-id=${user.id}" style="cursor: pointer; position: relative;">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--color-primary), var(--color-accent)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1.25rem; position: relative;">
+              <span th:text="${user.fullName != null ? user.fullName.substring(0, 1).toUpperCase() : user.email.substring(0, 1).toUpperCase()}">U</span>
+              <!-- Unread indicator dot -->
+              <span class="unread-indicator" th:attr="data-user-id=${user.id}" style="display: none; position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; background: #f97316; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); animation: pulse 2s infinite;"></span>
+            </div>
+            <div style="flex: 1;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <h3 style="margin: 0; margin-bottom: 0.25rem; font-size: 1rem;" th:text="${user.fullName != null ? user.fullName : user.email}">User Name</h3>
+                <!-- Unread message icon -->
+                <span class="unread-message-icon" th:attr="data-user-id=${user.id}" style="display: none; color: #f97316; font-size: 1rem;" title="Unread messages">
+                  🟠
+                </span>
+                <!-- Unread count badge -->
+                <span class="unread-count-badge" th:attr="data-user-id=${user.id}" style="display: none; background: #f97316; color: white; padding: 0.125rem 0.5rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">
+                  <span class="unread-count-number" th:attr="data-user-id=${user.id}">0</span>
+                </span>
+              </div>
+              <p style="margin: 0; color: #666; font-size: 0.875rem;" th:text="${user.email}">user@example.com</p>
+            </div>
+            <i class="bi bi-chevron-right" style="color: #9ca3af; font-size: 1.25rem;"></i>
+          </div>
+        </div>
+      </div>
+      <div th:if="${allUsers == null or allUsers.isEmpty()}" class="text-center" style="padding: 3rem; color: #666;">
+        <i class="bi bi-chat-dots" style="font-size: 3rem; color: #d1d5db; margin-bottom: 1rem; display: block;"></i>
+        <p>No users available for chat.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Sticky navbar on scroll
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar-modern');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // Chat System for Admin
+    let chatSocket = null;
+    let globalNotificationSocket = null; // Separate socket for notifications
+    let currentReceiverId = null;
+    let currentUserId = /*[[${adminUserId}]]*/ null;
+    let notifiedMessageIds = new Set(); // Track which messages have triggered notifications
+    let unreadChatCount = /*[[${unreadChatCount}]]*/ 0; // Initial unread count from server
+
+    function openChatAdmin(userId) {
+      if (!userId) {
+        alert('Error: Cannot determine user. Please refresh the page.');
+        return;
+      }
+      
+      currentReceiverId = userId;
+      
+      // Clear badge when opening chat
+      clearAdminChatBadge();
+      
+      let chatModal = document.getElementById('chatModal');
+      if (!chatModal) {
+        createChatModal();
+        chatModal = document.getElementById('chatModal');
+      }
+      
+      const userCard = document.querySelector('.chat-user-card[data-user-id="' + userId + '"]');
+      const userName = userCard ? (userCard.querySelector('h3') ? userCard.querySelector('h3').textContent : 'User') : 'User';
+      document.getElementById('chatModalTitle').textContent = 'Chat with ' + userName;
+      
+      // Show modal first
+      chatModal.style.display = 'flex';
+      
+      // Load chat history (this will mark messages as read)
+      loadChatHistory(userId);
+      
+      // Try to connect WebSocket
+      setTimeout(function() {
+        connectWebSocket(userId);
+      }, 100);
+    }
+
+    function createChatModal() {
+      const modal = document.createElement('div');
+      modal.id = 'chatModal';
+      modal.style.cssText = 'display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center;';
+      modal.innerHTML = `
+        <div style="background: white; border-radius: var(--radius); width: 90%; max-width: 600px; height: 80vh; max-height: 700px; display: flex; flex-direction: column; box-shadow: var(--shadow-lg);">
+          <div style="padding: 1.5rem; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, var(--color-primary), var(--color-accent)); color: white; border-radius: var(--radius) var(--radius) 0 0;">
+            <h3 id="chatModalTitle" style="margin: 0; color: white;">Chat</h3>
+            <button onclick="closeChat()" style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 0.5rem 1rem; border-radius: var(--radius-sm); cursor: pointer;">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+          <div id="chatBody" style="flex: 1; overflow-y: auto; padding: 1rem; background: #f9fafb;">
+            <div style="text-align: center; color: #666; padding: 2rem;">
+              <i class="bi bi-chat-dots" style="font-size: 3rem; color: #d1d5db; margin-bottom: 1rem; display: block;"></i>
+              <p>Loading messages...</p>
+            </div>
+          </div>
+          <div style="padding: 1rem; border-top: 1px solid var(--color-border); background: white; border-radius: 0 0 var(--radius) var(--radius);">
+            <div style="display: flex; gap: 0.75rem;">
+              <input type="text" id="chatInput" placeholder="Type a message..." style="flex: 1; padding: 0.75rem 1rem; border: 2px solid var(--color-border); border-radius: var(--radius-sm); font-family: 'Poppins', sans-serif; font-size: 1rem;" onkeypress="if(event.key === 'Enter') sendChatMessage()">
+              <button onclick="sendChatMessage()" class="btn-modern btn-primary-modern" style="padding: 0.75rem 1.5rem;">
+                <i class="bi bi-send"></i> Send
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    function closeChat() {
+      const chatModal = document.getElementById('chatModal');
+      if (chatModal) {
+        chatModal.style.display = 'none';
+      }
+      if (chatSocket) {
+        chatSocket.disconnect();
+        chatSocket = null;
+      }
+    }
+
+    function loadChatHistory(receiverId) {
+      fetch('/chat/' + receiverId)
+        .then(response => response.json())
+        .then(data => {
+          const chatBody = document.getElementById('chatBody');
+          chatBody.innerHTML = '';
+          
+          if (data.messages && data.messages.length > 0) {
+            data.messages.forEach(msg => {
+              addMessageToChat(msg, data.currentUserId);
+              // Mark as notified so we don't play sound for old messages
+              notifiedMessageIds.add(msg.id);
+            });
+          } else {
+            chatBody.innerHTML = `
+              <div style="text-align: center; color: #666; padding: 2rem;">
+                <i class="bi bi-chat-dots" style="font-size: 3rem; color: #d1d5db; margin-bottom: 1rem; display: block;"></i>
+                <p>No messages yet. Start the conversation!</p>
+              </div>
+            `;
+          }
+          
+          scrollChatToBottom();
+          
+          // Update unread count after loading (messages are marked as read)
+          fetch('/chat/status')
+            .then(response => response.json())
+            .then(status => {
+              if (status.unreadCount !== undefined) {
+                unreadChatCount = status.unreadCount;
+                updateAdminChatBadge();
+              }
+            })
+            .catch(error => console.error('Error fetching chat status:', error));
+          
+          // Clear unread indicator for this user (messages are now read)
+          updateUserUnreadIndicator(receiverId);
+        })
+        .catch(error => {
+          console.error('Error loading chat history:', error);
+        });
+    }
+
+    function connectWebSocket(receiverId) {
+      if (chatSocket && chatSocket.connected) {
+        chatSocket.disconnect();
+      }
+
+      if (typeof SockJS === 'undefined' || typeof Stomp === 'undefined') {
+        console.error('WebSocket libraries not loaded. Using HTTP fallback.');
+        return;
+      }
+      
+      try {
+        const socket = new SockJS('/ws');
+        chatSocket = Stomp.over(socket);
+        
+        chatSocket.debug = null; // Disable debug
+        
+        chatSocket.connect({}, function(frame) {
+          console.log('Admin: Connected to WebSocket');
+          
+          chatSocket.subscribe('/topic/messages/' + currentUserId, function(message) {
+            try {
+              const msg = JSON.parse(message.body);
+              console.log('[Admin] Received WebSocket message:', msg);
+              // Show message if it's from the current conversation
+              if ((msg.receiverId === currentUserId && msg.senderId === receiverId) || 
+                  (msg.senderId === currentUserId && msg.receiverId === receiverId)) {
+                // Check if message already exists to avoid duplicates
+                const chatBody = document.getElementById('chatBody');
+                const existingMessages = chatBody.querySelectorAll('[data-message-id]');
+                let messageExists = false;
+                existingMessages.forEach(function(el) {
+                  if (el.getAttribute('data-message-id') == msg.id) {
+                    messageExists = true;
+                  }
+                });
+                
+                if (!messageExists) {
+                  addMessageToChat(msg, currentUserId);
+                  if (msg.senderId === receiverId) {
+                    playNotificationSound();
+                  }
+                }
+              }
+            } catch (e) {
+              console.error('Error parsing message:', e);
+            }
+          });
+        }, function(error) {
+          console.error('WebSocket connection error:', error);
+          setTimeout(function() {
+            if (!chatSocket || !chatSocket.connected) {
+              connectWebSocket(receiverId);
+            }
+          }, 3000);
+        });
+      } catch (error) {
+        console.error('Error creating WebSocket connection:', error);
+      }
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chatInput');
+      const message = input.value.trim();
+      
+      if (!message || !currentReceiverId) {
+        console.error('[Admin Client] Cannot send: message=' + message + ', receiverId=' + currentReceiverId);
+        return;
+      }
+      
+      console.log('[Admin Client] Sending message: receiverId=' + currentReceiverId + ', message=' + message);
+      
+      const payload = {
+        senderId: currentUserId,
+        receiverId: currentReceiverId,
+        message: message,
+        chatType: 'ADMIN_CHAT'
+      };
+      
+      // Optimistically add message to UI
+      const tempMessage = {
+        id: Date.now(),
+        senderId: currentUserId,
+        senderName: 'You',
+        receiverId: currentReceiverId,
+        message: message,
+        timestamp: new Date().toISOString(),
+        chatType: 'ADMIN_CHAT',
+        isRead: false
+      };
+      addMessageToChat(tempMessage, currentUserId);
+      input.value = '';
+      
+      // Always use HTTP for now to ensure messages are saved
+      sendViaHTTP();
+      
+      // Also try WebSocket if connected
+      if (chatSocket && chatSocket.connected) {
+        try {
+          console.log('[Admin Client] Also sending via WebSocket...');
+          chatSocket.send('/app/send', {}, JSON.stringify(payload));
+        } catch (error) {
+          console.error('[Admin Client] Error sending via WebSocket:', error);
+        }
+      }
+      
+      function sendViaHTTP() {
+        console.log('[Admin Client] Sending via HTTP POST to /chat/send');
+        fetch('/chat/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: `receiverId=${currentReceiverId}&message=${encodeURIComponent(message)}&chatType=ADMIN_CHAT`
+        })
+        .then(response => {
+          console.log('[Admin Client] HTTP response status:', response.status);
+          if (response.ok) {
+            return response.json().then(data => {
+              console.log('[Admin Client] Message sent successfully:', data);
+              setTimeout(function() {
+                loadChatHistory(currentReceiverId);
+              }, 300);
+            });
+          } else {
+            console.error('[Admin Client] Error sending message: HTTP ' + response.status);
+            alert('Failed to send message. Please try again.');
+            const chatBody = document.getElementById('chatBody');
+            const lastMessage = chatBody.lastElementChild;
+            if (lastMessage) {
+              lastMessage.remove();
+            }
+          }
+        })
+        .catch(error => {
+          console.error('[Admin Client] Error sending message:', error);
+          alert('Failed to send message. Please check your connection.');
+          const chatBody = document.getElementById('chatBody');
+          const lastMessage = chatBody.lastElementChild;
+          if (lastMessage) {
+            lastMessage.remove();
+          }
+        });
+      }
+    }
+
+    function addMessageToChat(msg, currentUserId) {
+      const chatBody = document.getElementById('chatBody');
+      const isSender = msg.senderId === currentUserId;
+      
+      // Remove "Loading messages..." or "No messages yet" placeholder if present
+      const placeholder = chatBody.querySelector('div[style*="text-align: center"]');
+      if (placeholder) {
+        placeholder.remove();
+      }
+      
+      const messageDiv = document.createElement('div');
+      messageDiv.setAttribute('data-message-id', msg.id || Date.now());
+      messageDiv.style.cssText = `display: flex; margin-bottom: 1rem; ${isSender ? 'justify-content: flex-end;' : 'justify-content: flex-start;'}`;
+      
+      const bubble = document.createElement('div');
+      bubble.style.cssText = `
+        max-width: 70%;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius);
+        ${isSender ? 
+          'background: linear-gradient(135deg, var(--color-primary), #2563eb); color: white; border-bottom-right-radius: 4px;' : 
+          'background: white; color: var(--color-text); border: 1px solid var(--color-border); border-bottom-left-radius: 4px;'
+        }
+        box-shadow: var(--shadow-sm);
+      `;
+      
+      const senderName = document.createElement('div');
+      senderName.style.cssText = `font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem; ${isSender ? 'color: rgba(255,255,255,0.9);' : 'color: #666;'}`;
+      senderName.textContent = msg.senderName;
+      
+      const messageText = document.createElement('div');
+      messageText.style.cssText = `word-wrap: break-word; line-height: 1.5; ${isSender ? 'color: white;' : 'color: var(--color-text);'}`;
+      messageText.textContent = msg.message;
+      
+      const timestamp = document.createElement('div');
+      timestamp.style.cssText = `font-size: 0.625rem; margin-top: 0.5rem; ${isSender ? 'color: rgba(255,255,255,0.7);' : 'color: #999;'}`;
+      timestamp.textContent = formatChatTime(msg.timestamp);
+      
+      bubble.appendChild(senderName);
+      bubble.appendChild(messageText);
+      bubble.appendChild(timestamp);
+      messageDiv.appendChild(bubble);
+      chatBody.appendChild(messageDiv);
+      scrollChatToBottom();
+    }
+
+    function scrollChatToBottom() {
+      const chatBody = document.getElementById('chatBody');
+      if (chatBody) {
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+    }
+
+    function formatChatTime(timestamp) {
+      if (!timestamp) return '';
+      try {
+        const date = new Date(timestamp);
+        const now = new Date();
+        const diff = now - date;
+        const minutes = Math.floor(diff / 60000);
+        const hours = Math.floor(diff / 3600000);
+        
+        if (minutes < 1) return 'Just now';
+        if (minutes < 60) return `${minutes}m ago`;
+        if (hours < 24) return `${hours}h ago`;
+        return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function playNotificationSound() {
+      // This is for in-chat notifications (when chat is open)
+      playChatNotificationSound();
+    }
+    
+    // Initialize global notification listener
+    function initializeGlobalNotificationListener() {
+      if (typeof SockJS === 'undefined' || typeof Stomp === 'undefined') {
+        console.error('WebSocket libraries not loaded for notifications');
+        return;
+      }
+      
+      try {
+        const socket = new SockJS('/ws');
+        globalNotificationSocket = Stomp.over(socket);
+        globalNotificationSocket.debug = null;
+        
+        globalNotificationSocket.connect({}, function(frame) {
+          console.log('[Admin] Global notification listener connected');
+          
+          // Subscribe to all messages for this admin
+          globalNotificationSocket.subscribe('/topic/messages/' + currentUserId, function(message) {
+            try {
+              const msg = JSON.parse(message.body);
+              
+              // Only process if we're the receiver (someone sent us a message)
+              if (msg.receiverId === currentUserId && msg.senderId !== currentUserId) {
+                // Check if we've already notified for this message
+                if (!notifiedMessageIds.has(msg.id)) {
+                  console.log('[Admin] New message received:', msg);
+                  
+                  // Mark as notified
+                  notifiedMessageIds.add(msg.id);
+                  
+                  // Play notification sound
+                  playChatNotificationSound();
+                  
+                  // Update badge
+                  unreadChatCount++;
+                  updateAdminChatBadge();
+                  
+                  // Update unread indicator for this specific user
+                  updateUserUnreadIndicator(msg.senderId);
+                  
+                  // Show browser notification if permission granted
+                  if (Notification.permission === 'granted') {
+                    new Notification('New Chat Message', {
+                      body: msg.senderName + ': ' + msg.message,
+                      icon: '/images/logo.png',
+                      tag: 'chat-' + msg.id
+                    });
+                  }
+                }
+              }
+            } catch (e) {
+              console.error('Error processing notification message:', e);
+            }
+          });
+        }, function(error) {
+          console.error('[Admin] Global notification socket error:', error);
+          // Retry after 3 seconds
+          setTimeout(initializeGlobalNotificationListener, 3000);
+        });
+      } catch (error) {
+        console.error('[Admin] Error creating global notification socket:', error);
+      }
+    }
+    
+    // Update admin chat badge
+    function updateAdminChatBadge() {
+      const badge = document.getElementById('adminChatBadge');
+      const badgeCount = document.getElementById('adminChatBadgeCount');
+      const iconBadge = document.getElementById('adminChatIconBadge');
+      const iconBadgeCount = document.getElementById('adminChatIconBadgeCount');
+      
+      if (unreadChatCount > 0) {
+        if (badge) {
+          badge.style.display = 'inline-block';
+          if (badgeCount) badgeCount.textContent = unreadChatCount;
+        }
+        if (iconBadge) {
+          iconBadge.style.display = 'flex';
+          if (iconBadgeCount) {
+            iconBadgeCount.textContent = unreadChatCount > 99 ? '99+' : unreadChatCount;
+          }
+        }
+      } else {
+        if (badge) badge.style.display = 'none';
+        if (iconBadge) iconBadge.style.display = 'none';
+      }
+    }
+    
+    // Clear badge when chat is opened
+    function clearAdminChatBadge() {
+      unreadChatCount = 0;
+      updateAdminChatBadge();
+      // Reload unread count from server
+      fetch('/chat/status')
+        .then(response => response.json())
+        .then(data => {
+          if (data.unreadCount) {
+            unreadChatCount = data.unreadCount;
+            updateAdminChatBadge();
+          }
+        })
+        .catch(error => console.error('Error fetching chat status:', error));
+    }
+    
+    // Update unread indicator for a specific user
+    function updateUserUnreadIndicator(userId) {
+      if (!userId) return;
+      
+      // Fetch unread count for this specific user
+      fetch('/chat/unread/' + userId)
+        .then(response => response.json())
+        .then(data => {
+          const unreadCount = data.unreadCount || 0;
+          
+          // Update indicator dot
+          const indicator = document.querySelector('.unread-indicator[data-user-id="' + userId + '"]');
+          const icon = document.querySelector('.unread-message-icon[data-user-id="' + userId + '"]');
+          const badge = document.querySelector('.unread-count-badge[data-user-id="' + userId + '"]');
+          const badgeNumber = document.querySelector('.unread-count-number[data-user-id="' + userId + '"]');
+          
+          if (unreadCount > 0) {
+            if (indicator) indicator.style.display = 'block';
+            if (icon) icon.style.display = 'inline-block';
+            if (badge) {
+              badge.style.display = 'inline-block';
+              if (badgeNumber) badgeNumber.textContent = unreadCount > 99 ? '99+' : unreadCount;
+            }
+          } else {
+            if (indicator) indicator.style.display = 'none';
+            if (icon) icon.style.display = 'none';
+            if (badge) badge.style.display = 'none';
+          }
+        })
+        .catch(error => console.error('Error fetching unread count for user:', error));
+    }
+    
+    // Load unread indicators for all users
+    function loadAllUserUnreadIndicators() {
+      document.querySelectorAll('.chat-user-card').forEach(function(card) {
+        const userId = card.getAttribute('data-user-id');
+        if (userId) {
+          updateUserUnreadIndicator(parseInt(userId));
+        }
+      });
+    }
+    
+    // Enhanced notification sound for chat
+    function playChatNotificationSound() {
+      try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // Create a more noticeable notification sound
+        const oscillator1 = audioContext.createOscillator();
+        const oscillator2 = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator1.connect(gainNode);
+        oscillator2.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        // Two-tone chime
+        oscillator1.frequency.value = 800;
+        oscillator2.frequency.value = 1000;
+        oscillator1.type = 'sine';
+        oscillator2.type = 'sine';
+        
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+        
+        oscillator1.start(audioContext.currentTime);
+        oscillator2.start(audioContext.currentTime);
+        oscillator1.stop(audioContext.currentTime + 0.3);
+        oscillator2.stop(audioContext.currentTime + 0.3);
+      } catch (e) {
+        console.log('Could not play chat notification sound');
+      }
+    }
+    
+    // Request notification permission
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+    
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      // Initialize badge with server value
+      updateAdminChatBadge();
+      
+      // Load unread indicators for all users
+      loadAllUserUnreadIndicators();
+      
+      // Initialize global notification listener
+      initializeGlobalNotificationListener();
+      
+      // Attach click handlers to chat user cards
+      document.querySelectorAll('.chat-user-card').forEach(function(card) {
+        card.addEventListener('click', function(e) {
+          const userId = this.getAttribute('data-user-id');
+          if (userId) {
+            openChatAdmin(parseInt(userId));
+            // Clear badge when opening chat
+            clearAdminChatBadge();
+          }
+        });
+      });
+      
+      // Poll for unread count every 30 seconds
+      setInterval(function() {
+        fetch('/chat/status')
+          .then(response => response.json())
+          .then(data => {
+            if (data.unreadCount !== undefined) {
+              unreadChatCount = data.unreadCount;
+              updateAdminChatBadge();
+            }
+          })
+          .catch(error => console.error('Error polling chat status:', error));
+        
+        // Also update all user indicators
+        loadAllUserUnreadIndicators();
+      }, 30000);
+    });
+  </script>
+  
+  <!-- SockJS and STOMP for WebSocket -->
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+  <script>
+    window.addEventListener('load', function() {
+      if (typeof SockJS === 'undefined' || typeof Stomp === 'undefined') {
+        console.error('WebSocket libraries not loaded!');
+      } else {
+        console.log('WebSocket libraries loaded successfully');
+      }
+    });
+  </script>
+</body>
+</html>

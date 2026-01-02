@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Start Practice Quiz · NextHire</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/modern-styles.css}" href="/css/modern-styles.css" />
+</head>
+<body>
+  <!-- Modern Navbar -->
+  <nav class="navbar-modern">
+    <div class="container-modern" style="max-width: 1400px; padding: 0 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <a class="navbar-brand" th:href="@{/home}">
+          <i class="bi bi-briefcase-fill"></i> NextHire
+        </a>
+        <ul class="navbar-nav" style="flex-direction: row;">
+          <li><a class="nav-link" th:href="@{/viewalljobs}">Browse Jobs</a></li>
+          <li><a class="nav-link" th:href="@{/dashboard/user}">Dashboard</a></li>
+          <li sec:authorize="isAuthenticated()" style="display: flex; align-items: center; gap: 1rem;">
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+              <button class="btn-modern btn-outline-modern" type="submit" style="padding: 0.5rem 1rem;">Logout</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-modern fade-in">
+    <!-- Welcome Header -->
+    <div style="margin-bottom: 2rem; padding: 2rem; background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%); border-radius: var(--radius); color: white;">
+      <h1 style="color: white; margin-bottom: 0.5rem; font-size: 2.5rem;">
+        🎯 AI Practice Quiz
+      </h1>
+      <p style="color: rgba(255,255,255,0.9); margin-bottom: 1.5rem;">Practice with AI-generated questions based on your resume skills</p>
+      <a class="btn-modern" style="background: white; color: var(--color-primary);" th:href="@{/dashboard/user}">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+      </a>
+    </div>
+
+    <!-- How It Works Card -->
+    <div class="card-modern" style="margin-bottom: 1.5rem;">
+      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+        <div class="card-icon" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+          <i class="bi bi-info-circle" style="color: white;"></i>
+        </div>
+        <h2 style="margin: 0;">How It Works</h2>
+      </div>
+      <ul style="line-height: 2; padding-left: 1.5rem; color: #666;">
+        <li>We analyze your resume to extract your skills, programming languages, and education details</li>
+        <li>Based on your profile, we generate <strong>10 unique multiple-choice questions</strong></li>
+        <li>Questions cover: <strong>Frontend, Backend, Database, and Core CS topics</strong></li>
+        <li>Each quiz attempt generates <strong>new random questions</strong> - no repetition!</li>
+        <li>Get instant feedback with correct answers after submission</li>
+        <li>Track your progress in "My Practice History"</li>
+        <li><strong>Note:</strong> These practice quizzes are for your self-improvement only and are not visible to HR</li>
+      </ul>
+    </div>
+
+    <!-- Profile Analysis Card -->
+    <div class="card-modern" style="margin-bottom: 1.5rem;">
+      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+        <div class="card-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+          <i class="bi bi-person-badge" style="color: white;"></i>
+        </div>
+        <h2 style="margin: 0;">Your Profile Analysis</h2>
+      </div>
+      <div th:if="${skillsMessage != null and !skillsMessage.isEmpty()}" class="card-modern" style="background: #eff6ff; border-left: 4px solid var(--color-primary); margin-bottom: 1rem; padding: 1rem;">
+        <p style="margin: 0; color: #1e40af; font-weight: 500;" th:text="${skillsMessage}"></p>
+      </div>
+      <div th:if="${extractedSkills != null and !extractedSkills.isEmpty()}">
+        <p style="font-weight: 600; margin-bottom: 0.75rem;">Detected Skills:</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+          <span th:each="skill : ${extractedSkills}" 
+                class="btn-modern btn-outline-modern"
+                style="padding: 0.375rem 0.75rem; font-size: 0.875rem; cursor: default;"
+                th:text="${skill}"></span>
+        </div>
+      </div>
+      <div th:if="${extractedSkills == null or extractedSkills.isEmpty()}" class="card-modern" style="background: #fffbeb; border-left: 4px solid #f59e0b; padding: 1rem; margin-top: 1rem;">
+        <p style="margin: 0; color: #92400e;">
+          💡 <strong>Tip:</strong> Upload or update your resume to get personalized questions based on your skills!
+        </p>
+      </div>
+    </div>
+
+    <!-- Ready to Start Card -->
+    <div class="card-modern">
+      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+        <div class="card-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+          <i class="bi bi-play-circle" style="color: white;"></i>
+        </div>
+        <h2 style="margin: 0;">Ready to Start?</h2>
+      </div>
+      <p style="color: #666; margin-bottom: 1.5rem;">Click the button below to generate a new practice quiz with 10 random questions.</p>
+      <form th:action="@{/practice/start}" method="post" style="margin-bottom: 1rem;">
+        <button class="btn-modern btn-primary-modern" type="submit" style="width: 100%; justify-content: center; padding: 1rem; font-size: 1.125rem;">
+          <i class="bi bi-play-circle-fill"></i> Start Practice Quiz
+        </button>
+      </form>
+      <div th:if="${totalAttempts > 0}" class="card-modern" style="background: #f0fdf4; border-left: 4px solid var(--color-success); padding: 1rem; margin-top: 1rem;">
+        <p style="margin: 0; color: #166534;">
+          📈 You have completed <strong th:text="${totalAttempts}">0</strong> practice quiz attempts. Keep practicing!
+        </p>
+      </div>
+    </div>
+
+    <div style="margin-top: 2rem; text-align: center;">
+      <a class="btn-modern btn-outline-modern" th:href="@{/practice/history}">
+        <i class="bi bi-clock-history"></i> View My Practice History
+      </a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar-modern');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+  </script>
+</body>
+</html>

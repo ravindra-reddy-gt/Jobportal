@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Career Analytics · NextHire</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/modern-styles.css}" href="/css/modern-styles.css" />
+  <style>
+    .recommendation-card {
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .recommendation-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+    .recommendation-card.new-recommendation {
+      border-left: 4px solid var(--color-error);
+    }
+    .progress-bar {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s;
+    }
+  </style>
+</head>
+<body>
+  <!-- Modern Navbar -->
+  <nav class="navbar-modern">
+    <div class="container-modern" style="max-width: 1400px; padding: 0 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <a class="navbar-brand" th:href="@{/home}">
+          <i class="bi bi-briefcase-fill"></i> NextHire
+        </a>
+        <ul class="navbar-nav" style="flex-direction: row;">
+          <li><a class="nav-link" th:href="@{/viewalljobs}">Browse Jobs</a></li>
+          <li><a class="nav-link" th:href="@{/dashboard/user}">Dashboard</a></li>
+          <li><a class="nav-link" th:href="@{/career/analytics}"><b>Career Analytics</b></a></li>
+          <li sec:authorize="isAuthenticated()" style="display: flex; align-items: center; gap: 1rem;">
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+              <button class="btn-modern btn-outline-modern" type="submit" style="padding: 0.5rem 1rem;">Logout</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-modern fade-in">
+    <!-- Header -->
+    <div style="margin-bottom: 2rem; padding: 2rem; background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%); border-radius: var(--radius); color: white;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h1 style="color: white; margin-bottom: 0.5rem; font-size: 2.5rem;">Career Analytics Dashboard</h1>
+          <p style="color: rgba(255,255,255,0.9); margin: 0;">AI-powered insights and recommendations for your career growth</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <form th:action="@{/career/generate}" method="post" style="margin: 0;">
+            <button class="btn-modern" style="background: white; color: var(--color-primary); padding: 0.75rem 1.5rem;" type="submit">
+              <i class="bi bi-magic"></i> Generate Recommendations
+            </button>
+          </form>
+          <a class="btn-modern" style="background: rgba(255,255,255,0.2); color: white; border: 2px solid white; padding: 0.75rem 1.5rem;" th:href="@{/dashboard/user}">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flash Message -->
+    <div th:if="${message}" class="card-modern" style="border-left: 4px solid var(--color-success); margin-bottom: 1.5rem; background: #f0fdf4;">
+      <p style="margin: 0; color: #065f46; font-weight: 500;" th:text="${message}"></p>
+    </div>
+
+    <!-- User Statistics -->
+    <div class="grid-modern" style="margin-bottom: 2rem;">
+      <div class="stats-card">
+        <div class="stats-number" th:text="${quizCount}">0</div>
+        <div class="stats-label">Quiz Attempts</div>
+        <div th:if="${avgQuizScore > 0}" style="font-size: 0.75rem; color: #666; margin-top: 0.5rem;">
+          Avg Score: <span th:text="${#numbers.formatDecimal(avgQuizScore, 1, 1)}">0</span>%
+        </div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-number" th:text="${applicationCount}">0</div>
+        <div class="stats-label">Applications</div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-number" th:text="${recommendations.size()}">0</div>
+        <div class="stats-label">Recommendations</div>
+        <div th:if="${unviewedCount > 0}" style="font-size: 0.75rem; color: var(--color-error); margin-top: 0.5rem; font-weight: 600;">
+          <span th:text="${unviewedCount} + ' new'">0 new</span>
+        </div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-number" th:if="${hasResume != null && hasResume}" style="color: var(--color-success);">✓</div>
+        <div class="stats-number" th:if="${hasResume == null || !hasResume}" style="color: var(--color-error);">✗</div>
+        <div class="stats-label">Resume Status</div>
+        <div style="font-size: 0.75rem; color: #666; margin-top: 0.5rem;">
+          <span th:if="${hasResume != null && hasResume}">Uploaded</span>
+          <span th:if="${hasResume == null || !hasResume}">Not Uploaded</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommendation Summary -->
+    <div class="card-modern" style="margin-bottom: 2rem;">
+      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+        <div class="card-icon" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+          <i class="bi bi-graph-up" style="color: white;"></i>
+        </div>
+        <h2 style="margin: 0;">Recommendation Summary</h2>
+      </div>
+      <div class="grid-modern" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+        <div class="card-modern" style="background: #eff6ff; padding: 1rem; text-align: center;">
+          <div style="font-size: 0.875rem; color: #666; margin-bottom: 0.5rem;">Job Roles</div>
+          <div style="font-size: 2rem; font-weight: 700; color: var(--color-accent);" th:text="${jobRoleCount}">0</div>
+        </div>
+        <div class="card-modern" style="background: #f3e8ff; padding: 1rem; text-align: center;">
+          <div style="font-size: 0.875rem; color: #666; margin-bottom: 0.5rem;">Skills</div>
+          <div style="font-size: 2rem; font-weight: 700; color: #8b5cf6;" th:text="${skillCount}">0</div>
+        </div>
+        <div class="card-modern" style="background: #dbeafe; padding: 1rem; text-align: center;">
+          <div style="font-size: 0.875rem; color: #666; margin-bottom: 0.5rem;">Career Paths</div>
+          <div style="font-size: 2rem; font-weight: 700; color: #3b82f6;" th:text="${careerPathCount}">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommendations List -->
+    <h2 style="margin-bottom: 1.5rem; margin-top: 2rem;">AI-Powered Recommendations</h2>
+    
+    <div th:if="${recommendations.isEmpty()}" class="card-modern" style="text-align: center; padding: 4rem;">
+      <i class="bi bi-lightbulb" style="font-size: 4rem; color: #d1d5db; margin-bottom: 1rem; display: block;"></i>
+      <h3 style="margin-bottom: 0.75rem;">No recommendations yet</h3>
+      <p style="color: #666; margin-bottom: 2rem;">Click "Generate Recommendations" to get personalized career suggestions based on your profile, quiz results, and applications.</p>
+      <form th:action="@{/career/generate}" method="post" style="margin: 0;">
+        <button class="btn-modern btn-primary-modern" type="submit">
+          <i class="bi bi-magic"></i> Generate Recommendations
+        </button>
+      </form>
+    </div>
+
+    <!-- Job Role Recommendations -->
+    <div th:if="${byType != null and byType['JOB_ROLE'] != null}">
+      <h3 style="margin: 2rem 0 1rem; font-size: 1.5rem; color: var(--color-accent);">💼 Recommended Job Roles</h3>
+      <div class="grid-modern">
+        <div th:each="rec : ${byType['JOB_ROLE']}" 
+             class="card-modern recommendation-card" th:classappend="${!rec.viewed} ? 'new-recommendation'">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+            <h3 style="margin: 0; font-size: 1.25rem;" th:text="${rec.title}">Job Title</h3>
+            <span th:if="${!rec.viewed}" style="background: var(--color-error); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">NEW</span>
+          </div>
+          <p style="color: #666; font-size: 0.875rem; margin-bottom: 1rem; line-height: 1.6;" th:text="${rec.description}">Description</p>
+          <div style="margin-bottom: 1rem;">
+            <div style="font-size: 0.75rem; color: #666; margin-bottom: 0.5rem; font-weight: 600;">Match Score:</div>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <div class="progress-bar" style="flex: 1;">
+                <div class="progress-fill" style="background: var(--color-accent);" th:style="'width:' + ${rec.confidenceScore * 100} + '%'"></div>
+              </div>
+              <span style="font-size: 0.875rem; font-weight: 600; color: var(--color-text);" th:text="|${#numbers.formatDecimal(rec.confidenceScore * 100, 0, 0)}%|">0%</span>
+            </div>
+          </div>
+          <div th:if="${rec.skills != null and !rec.skills.isEmpty()}" style="margin-bottom: 1rem;">
+            <div style="font-size: 0.75rem; color: #666; margin-bottom: 0.5rem; font-weight: 600;">Skills:</div>
+            <div style="font-size: 0.875rem; color: var(--color-text);" th:text="${rec.skills}">Skills</div>
+          </div>
+          <div style="font-size: 0.75rem; color: #666; margin-bottom: 1rem; padding: 0.75rem; background: #f9fafb; border-radius: var(--radius-sm);" th:if="${rec.reasoning != null}">
+            <strong>Why:</strong> <span th:text="${rec.reasoning}">Reasoning</span>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; padding-top: 1rem; border-top: 1px solid var(--color-border);">
+            <a class="btn-modern btn-primary-modern" style="flex: 1; justify-content: center; font-size: 0.875rem;" th:href="@{'/viewalljobs?search=' + ${rec.title}}">
+              <i class="bi bi-search"></i> View Jobs
+            </a>
+            <form th:action="@{'/career/recommendations/' + ${rec.id} + '/view'}" method="post" style="margin: 0;">
+              <button class="btn-modern btn-outline-modern" type="submit" th:if="${!rec.viewed}" style="font-size: 0.875rem; padding: 0.5rem 1rem;">
+                <i class="bi bi-check"></i> Mark Viewed
+              </button>
+            </form>
+            <form th:action="@{'/career/recommendations/' + ${rec.id} + '/delete'}" method="post" style="margin: 0;" 
+                  onsubmit="return confirm('Remove this recommendation?');">
+              <button class="btn-modern" style="background: var(--color-error); color: white; font-size: 0.875rem; padding: 0.5rem 1rem;" type="submit">
+                <i class="bi bi-trash"></i> Remove
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skill Recommendations -->
+    <div th:if="${byType != null and byType['SKILL'] != null}">
+      <h3 style="margin: 2rem 0 1rem; font-size: 1.5rem; color: #8b5cf6;">🎯 Recommended Skills</h3>
+      <div class="grid-modern">
+        <div th:each="rec : ${byType['SKILL']}" 
+             class="card-modern recommendation-card" th:classappend="${!rec.viewed} ? 'new-recommendation'">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+            <h3 style="margin: 0; font-size: 1.25rem;" th:text="${rec.title}">Skill Name</h3>
+            <span th:if="${!rec.viewed}" style="background: var(--color-error); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">NEW</span>
+          </div>
+          <p style="color: #666; font-size: 0.875rem; margin-bottom: 1rem; line-height: 1.6;" th:text="${rec.description}">Description</p>
+          <div style="margin-bottom: 1rem;">
+            <div style="font-size: 0.75rem; color: #666; margin-bottom: 0.5rem; font-weight: 600;">Priority:</div>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <div class="progress-bar" style="flex: 1;">
+                <div class="progress-fill" style="background: #8b5cf6;" th:style="'width:' + ${rec.priority * 10} + '%'"></div>
+              </div>
+              <span style="font-size: 0.875rem; font-weight: 600; color: var(--color-text);" th:text="${rec.priority + '/10'}">0/10</span>
+            </div>
+          </div>
+          <div style="font-size: 0.75rem; color: #666; margin-bottom: 1rem; padding: 0.75rem; background: #f9fafb; border-radius: var(--radius-sm);" th:if="${rec.reasoning != null}">
+            <strong>Why:</strong> <span th:text="${rec.reasoning}">Reasoning</span>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; padding-top: 1rem; border-top: 1px solid var(--color-border);">
+            <a class="btn-modern btn-primary-modern" style="flex: 1; justify-content: center; font-size: 0.875rem;" th:href="@{'/viewalljobs?search=' + ${rec.skills}}">
+              <i class="bi bi-search"></i> Find Jobs
+            </a>
+            <form th:action="@{'/career/recommendations/' + ${rec.id} + '/view'}" method="post" style="margin: 0;">
+              <button class="btn-modern btn-outline-modern" type="submit" th:if="${!rec.viewed}" style="font-size: 0.875rem; padding: 0.5rem 1rem;">
+                <i class="bi bi-check"></i> Mark Viewed
+              </button>
+            </form>
+            <form th:action="@{'/career/recommendations/' + ${rec.id} + '/delete'}" method="post" style="margin: 0;" 
+                  onsubmit="return confirm('Remove this recommendation?');">
+              <button class="btn-modern" style="background: var(--color-error); color: white; font-size: 0.875rem; padding: 0.5rem 1rem;" type="submit">
+                <i class="bi bi-trash"></i> Remove
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Career Path Recommendations -->
+    <div th:if="${byType != null and byType['CAREER_PATH'] != null}">
+      <h3 style="margin: 2rem 0 1rem; font-size: 1.5rem; color: #3b82f6;">🚀 Career Paths</h3>
+      <div class="grid-modern">
+        <div th:each="rec : ${byType['CAREER_PATH']}" 
+             class="card-modern recommendation-card" th:classappend="${!rec.viewed} ? 'new-recommendation'">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+            <h3 style="margin: 0; font-size: 1.25rem;" th:text="${rec.title}">Career Path</h3>
+            <span th:if="${!rec.viewed}" style="background: var(--color-error); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">NEW</span>
+          </div>
+          <p style="color: #666; font-size: 0.875rem; margin-bottom: 1rem; line-height: 1.6;" th:text="${rec.description}">Description</p>
+          <div th:if="${rec.skills != null and !rec.skills.isEmpty()}" style="margin-bottom: 1rem;">
+            <div style="font-size: 0.75rem; color: #666; margin-bottom: 0.5rem; font-weight: 600;">Key Skills:</div>
+            <div style="font-size: 0.875rem; color: var(--color-text);" th:text="${rec.skills}">Skills</div>
+          </div>
+          <div style="font-size: 0.75rem; color: #666; margin-bottom: 1rem; padding: 0.75rem; background: #f9fafb; border-radius: var(--radius-sm);" th:if="${rec.reasoning != null}">
+            <strong>Why:</strong> <span th:text="${rec.reasoning}">Reasoning</span>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; padding-top: 1rem; border-top: 1px solid var(--color-border);">
+            <a class="btn-modern btn-primary-modern" style="flex: 1; justify-content: center; font-size: 0.875rem;" th:href="@{'/viewalljobs?search=' + ${rec.category}}">
+              <i class="bi bi-search"></i> Explore Jobs
+            </a>
+            <form th:action="@{'/career/recommendations/' + ${rec.id} + '/view'}" method="post" style="margin: 0;">
+              <button class="btn-modern btn-outline-modern" type="submit" th:if="${!rec.viewed}" style="font-size: 0.875rem; padding: 0.5rem 1rem;">
+                <i class="bi bi-check"></i> Mark Viewed
+              </button>
+            </form>
+            <form th:action="@{'/career/recommendations/' + ${rec.id} + '/delete'}" method="post" style="margin: 0;" 
+                  onsubmit="return confirm('Remove this recommendation?');">
+              <button class="btn-modern" style="background: var(--color-error); color: white; font-size: 0.875rem; padding: 0.5rem 1rem;" type="submit">
+                <i class="bi bi-trash"></i> Remove
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-modern" style="background: #f9fafb; margin-top: 2rem; padding: 1.5rem; text-align: center;">
+      <p style="margin: 0; color: #666; font-size: 0.875rem;">
+        <i class="bi bi-info-circle"></i> Recommendations are generated using AI analysis of your quiz results, job applications, and resume data.
+      </p>
+      <p style="margin: 0.5rem 0 0; color: #999; font-size: 0.75rem;">
+        Recommendations expire after 30 days. Generate new ones anytime.
+      </p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar-modern');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register · NextHire</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/modern-styles.css}" href="/css/modern-styles.css" />
+  <style>
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, #f9fafc 0%, #e3f2fd 100%);
+      padding: 2rem 0;
+    }
+    .auth-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .auth-illustration {
+      background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-primary) 100%);
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-illustration::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: pulse 15s ease-in-out infinite;
+    }
+    .auth-illustration img {
+      width: 100%;
+      max-width: 400px;
+      height: auto;
+      border-radius: var(--radius);
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      position: relative;
+      z-index: 1;
+    }
+    .auth-illustration i {
+      font-size: 8rem;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+      position: relative;
+      z-index: 1;
+    }
+    .auth-illustration h2,
+    .auth-illustration p {
+      position: relative;
+      z-index: 1;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.1) rotate(180deg); }
+    }
+    .auth-form {
+      padding: 3rem;
+    }
+    .form-floating {
+      margin-bottom: 1.5rem;
+    }
+    .form-floating > .form-control {
+      height: calc(3.5rem + 2px);
+      padding: 1rem 0.75rem;
+    }
+    .form-floating > label {
+      padding: 1rem 0.75rem;
+    }
+    .error-message {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--color-error);
+    }
+    @media (max-width: 768px) {
+      .auth-card {
+        grid-template-columns: 1fr;
+      }
+      .auth-illustration {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="container-modern" style="width: 100%;">
+      <div class="auth-card fade-in">
+        <!-- Left Side - Illustration -->
+        <div class="auth-illustration">
+          <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=600&fit=crop&auto=format" 
+               alt="Career growth illustration" 
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <i class="bi bi-person-plus" style="display: none;"></i>
+          <h2 style="color: white; margin-bottom: 1rem; font-weight: 700;">Join NextHire</h2>
+          <p style="color: rgba(255,255,255,0.95); font-size: 1.1rem; line-height: 1.6;">Start your journey to find the perfect job opportunity and build your career</p>
+          <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <div style="background: rgba(255,255,255,0.2); padding: 0.75rem 1.5rem; border-radius: var(--radius-sm); backdrop-filter: blur(10px);">
+              <i class="bi bi-star-fill" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem;"></i>
+              <small style="font-size: 0.85rem;">AI Matching</small>
+            </div>
+            <div style="background: rgba(255,255,255,0.2); padding: 0.75rem 1.5rem; border-radius: var(--radius-sm); backdrop-filter: blur(10px);">
+              <i class="bi bi-shield-check" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem;"></i>
+              <small style="font-size: 0.85rem;">Secure</small>
+            </div>
+            <div style="background: rgba(255,255,255,0.2); padding: 0.75rem 1.5rem; border-radius: var(--radius-sm); backdrop-filter: blur(10px);">
+              <i class="bi bi-lightning-charge" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem;"></i>
+              <small style="font-size: 0.85rem;">Fast</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side - Form -->
+        <div class="auth-form">
+          <div style="text-align: center; margin-bottom: 2rem;">
+            <a th:href="@{/home}" style="text-decoration: none; display: inline-block; margin-bottom: 0.5rem;">
+              <h2 style="color: var(--color-primary); margin-bottom: 0.5rem;">
+                <i class="bi bi-briefcase-fill"></i> NextHire
+              </h2>
+            </a>
+            <a th:href="@{/home}" class="btn-modern btn-outline-modern" style="padding: 0.5rem 1rem; font-size: 0.875rem; margin-bottom: 1rem;">
+              <i class="bi bi-arrow-left"></i> Back to Home
+            </a>
+            <h3 style="margin-bottom: 0.5rem; font-weight: 700;">Create Account</h3>
+            <p style="color: #666;">Already have an account? <a th:href="@{/login}" style="color: var(--color-primary); text-decoration: none; font-weight: 500;">Sign in here</a></p>
+          </div>
+
+          <div th:if="${error}" class="error-message">
+            <i class="bi bi-exclamation-circle"></i> <span th:text="${error}">Error message</span>
+  </div>
+
+    <form th:action="@{/register}" method="post" th:object="${user}">
+            <div class="form-floating">
+              <input type="text" class="form-control" id="fullName" th:field="*{fullName}" placeholder="Full Name" required autofocus />
+              <label for="fullName"><i class="bi bi-person"></i> Full Name</label>
+            </div>
+
+            <div class="form-floating">
+              <input type="email" class="form-control" id="email" th:field="*{email}" placeholder="Email" required />
+              <label for="email"><i class="bi bi-envelope"></i> Email Address</label>
+            </div>
+
+            <div class="form-floating">
+              <input type="password" class="form-control" id="password" th:field="*{password}" placeholder="Password" required />
+              <label for="password"><i class="bi bi-lock"></i> Password</label>
+              <small style="color: #666; font-size: 0.85rem; margin-top: 0.25rem; display: block;">Must be at least 8 characters</small>
+            </div>
+
+            <div class="form-check" style="margin-bottom: 1.5rem;">
+              <input class="form-check-input" type="checkbox" id="terms" required />
+              <label class="form-check-label" for="terms" style="color: #666; font-size: 0.9rem;">
+                I agree to the <a href="#" style="color: var(--color-primary);">Terms of Service</a> and <a href="#" style="color: var(--color-primary);">Privacy Policy</a>
+              </label>
+            </div>
+
+            <button type="submit" class="btn-modern btn-primary-modern" style="width: 100%; justify-content: center;">
+              <i class="bi bi-person-plus"></i> Create Account
+            </button>
+          </form>
+
+          <div style="margin-top: 2rem; text-align: center; padding-top: 2rem; border-top: 1px solid var(--color-border);">
+            <p style="color: #666; font-size: 0.9rem;">By creating an account, you agree to our terms and conditions</p>
+      </div>
+      </div>
+      </div>
+      </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

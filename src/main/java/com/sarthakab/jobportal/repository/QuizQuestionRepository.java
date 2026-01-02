@@ -1,0 +1,13 @@
+package com.sarthakab.jobportal.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.sarthakab.jobportal.model.QuizQuestion;
+
+@Repository
+public interface QuizQuestionRepository extends JpaRepository<QuizQuestion, Long> {
+    List<QuizQuestion> findByQuizId(Long quizId);
+}

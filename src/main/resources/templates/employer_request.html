@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apply for Employer Access · NextHire</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/modern-styles.css}" href="/css/modern-styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Inter', 'Poppins', sans-serif;
+    }
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, #f9fafc 0%, #e3f2fd 100%);
+      padding: 2rem 0;
+    }
+    .auth-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .auth-illustration {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-illustration::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: pulse 15s ease-in-out infinite;
+    }
+    .auth-illustration i {
+      font-size: 8rem;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+      position: relative;
+      z-index: 1;
+    }
+    .auth-illustration h2,
+    .auth-illustration p {
+      position: relative;
+      z-index: 1;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.1) rotate(180deg); }
+    }
+    .auth-form {
+      padding: 3rem;
+    }
+    .form-floating {
+      margin-bottom: 1.5rem;
+    }
+    .form-floating > .form-control {
+      height: calc(3.5rem + 2px);
+      padding: 1rem 0.75rem;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .form-floating > label {
+      padding: 1rem 0.75rem;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .form-control:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    .file-upload-wrapper {
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+    .file-upload-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: var(--color-text);
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .file-upload-input {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.75rem;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: white;
+      transition: all 0.3s ease;
+    }
+    .file-upload-input:hover {
+      border-color: #667eea;
+    }
+    .file-upload-input input[type="file"] {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 0.9rem;
+      color: #374151;
+    }
+    .file-upload-button {
+      padding: 0.5rem 1rem;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: var(--radius-sm);
+      color: #374151;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.9rem;
+    }
+    .file-upload-button:hover {
+      background: #e5e7eb;
+    }
+    .file-name {
+      color: #6b7280;
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .error-message {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--color-error);
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .success-message {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--color-success);
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .info-box {
+      background: #eff6ff;
+      border-left: 4px solid #667eea;
+      padding: 1rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 1.5rem;
+    }
+    .info-box p {
+      margin: 0;
+      color: #1e40af;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .info-box i {
+      color: #667eea;
+      margin-right: 0.5rem;
+    }
+    @media (max-width: 768px) {
+      .auth-card {
+        grid-template-columns: 1fr;
+      }
+      .auth-illustration {
+        display: none;
+      }
+      .auth-form {
+        padding: 2rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Modern Navbar -->
+  <nav class="navbar-modern">
+    <div class="container-modern" style="max-width: 1400px; padding: 0 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <a class="navbar-brand" th:href="@{/home}">
+          <i class="bi bi-briefcase-fill"></i> NextHire
+        </a>
+        <ul class="navbar-nav" style="flex-direction: row; align-items: center; gap: 0.75rem;">
+          <li><a class="nav-link" th:href="@{/home}" style="display: flex; align-items: center; gap: 0.5rem; color: #374151; font-weight: 500;">
+            <i class="bi bi-house-door-fill" style="font-size: 1rem;"></i> Home
+          </a></li>
+          <li><a class="nav-link" th:href="@{/viewalljobs}" style="display: flex; align-items: center; gap: 0.5rem; color: #374151; font-weight: 500;">
+            <i class="bi bi-briefcase-fill" style="font-size: 1rem;"></i> Browse Jobs
+          </a></li>
+          <li><a class="nav-link" th:href="@{/features}" style="display: flex; align-items: center; gap: 0.5rem; color: #374151; font-weight: 500;">
+            <i class="bi bi-star-fill" style="font-size: 1rem;"></i> Features
+          </a></li>
+          <li sec:authorize="isAnonymous()" style="display: flex; align-items: center; gap: 0.75rem;">
+            <a class="nav-link" th:href="@{/login}" style="display: flex; align-items: center; gap: 0.5rem; color: #374151; font-weight: 500; padding: 0.5rem 1rem;">
+              <i class="bi bi-box-arrow-in-right" style="font-size: 1rem;"></i> Login
+            </a>
+            <a class="btn-modern btn-primary-modern" th:href="@{/register}" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1.5rem; font-weight: 600;">
+              <i class="bi bi-person-plus-fill"></i> Register
+            </a>
+          </li>
+          <li sec:authorize="isAuthenticated()" style="display: flex; align-items: center; gap: 1rem;">
+            <a class="nav-link" th:href="@{/dashboard/user}" sec:authorize="!hasRole('EMPLOYER') and !hasRole('ADMIN')" style="display: flex; align-items: center; gap: 0.5rem; color: #374151; font-weight: 500;">
+              <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a class="nav-link" th:href="@{/dashboard/hr}" sec:authorize="hasRole('EMPLOYER')" style="display: flex; align-items: center; gap: 0.5rem; color: #374151; font-weight: 500;">
+              <i class="bi bi-building"></i> HR Dashboard
+            </a>
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+              <button class="btn-modern btn-outline-modern" type="submit" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem;">
+                <i class="bi bi-box-arrow-right"></i> Logout
+              </button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="auth-container">
+    <div class="container-modern" style="width: 100%;">
+      <div class="auth-card fade-in">
+        <!-- Left Side - Illustration -->
+        <div class="auth-illustration">
+          <i class="bi bi-building"></i>
+          <h2 style="color: white; margin-bottom: 1rem; font-weight: 700; font-size: 2rem;">Become an Employer</h2>
+          <p style="color: rgba(255,255,255,0.95); font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem;">
+            Join NextHire as an employer and connect with top talent. Post jobs, manage applications, and find the perfect candidates for your team.
+          </p>
+          <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; z-index: 1;">
+            <div style="background: rgba(255,255,255,0.2); padding: 0.75rem 1.5rem; border-radius: var(--radius-sm); backdrop-filter: blur(10px);">
+              <i class="bi bi-people-fill" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem;"></i>
+              <small style="font-size: 0.85rem;">Find Talent</small>
+            </div>
+            <div style="background: rgba(255,255,255,0.2); padding: 0.75rem 1.5rem; border-radius: var(--radius-sm); backdrop-filter: blur(10px);">
+              <i class="bi bi-briefcase-fill" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem;"></i>
+              <small style="font-size: 0.85rem;">Post Jobs</small>
+            </div>
+            <div style="background: rgba(255,255,255,0.2); padding: 0.75rem 1.5rem; border-radius: var(--radius-sm); backdrop-filter: blur(10px);">
+              <i class="bi bi-graph-up-arrow" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem;"></i>
+              <small style="font-size: 0.85rem;">Track Results</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side - Form -->
+        <div class="auth-form">
+          <div style="text-align: center; margin-bottom: 2rem;">
+            <a th:href="@{/home}" style="text-decoration: none; display: inline-block; margin-bottom: 0.5rem;">
+              <h2 style="color: var(--color-primary); margin-bottom: 0.5rem;">
+                <i class="bi bi-briefcase-fill"></i> NextHire
+              </h2>
+            </a>
+            <a th:href="@{/home}" class="btn-modern btn-outline-modern" style="padding: 0.5rem 1rem; font-size: 0.875rem; margin-bottom: 1rem;">
+              <i class="bi bi-arrow-left"></i> Back to Home
+            </a>
+            <h3 style="margin-bottom: 0.5rem; font-weight: 700; color: #111827;">Apply for Employer Access</h3>
+            <p style="color: #666; margin-bottom: 1.5rem;">Fill out the form below to request employer access. Our team will review your application.</p>
+          </div>
+
+          <!-- Info Box -->
+          <div class="info-box">
+            <p>
+              <i class="bi bi-info-circle-fill"></i>
+              <strong>Note:</strong> Your request will be reviewed by our admin team. You'll receive an email notification once your request is approved.
+            </p>
+          </div>
+
+          <!-- Error/Success Messages -->
+          <div th:if="${error}" class="error-message">
+            <i class="bi bi-exclamation-circle"></i> <span th:text="${error}"></span>
+          </div>
+          <div th:if="${success}" class="success-message">
+            <i class="bi bi-check-circle"></i> <span th:text="${success}"></span>
+          </div>
+
+          <form th:action="@{/employer/request-registration}" method="post" th:object="${request}" enctype="multipart/form-data">
+            <div class="form-floating">
+              <input 
+                type="text" 
+                class="form-control" 
+                id="companyName" 
+                th:field="*{companyName}" 
+                placeholder="Company Name" 
+                required 
+                autofocus 
+              />
+              <label for="companyName">
+                <i class="bi bi-building"></i> Company Name
+              </label>
+            </div>
+
+            <div class="form-floating">
+              <input 
+                type="url" 
+                class="form-control" 
+                id="website" 
+                th:field="*{website}" 
+                placeholder="https://example.com" 
+              />
+              <label for="website">
+                <i class="bi bi-globe"></i> Company Website
+              </label>
+            </div>
+
+            <div class="form-floating">
+              <input 
+                type="email" 
+                class="form-control" 
+                id="companyEmail" 
+                th:field="*{companyEmail}" 
+                placeholder="company@example.com" 
+                required 
+              />
+              <label for="companyEmail">
+                <i class="bi bi-envelope"></i> Company Email
+              </label>
+            </div>
+
+            <div class="form-floating">
+              <input 
+                type="text" 
+                class="form-control" 
+                id="companyId" 
+                th:field="*{companyId}" 
+                placeholder="Company/Employee ID" 
+                required 
+              />
+              <label for="companyId">
+                <i class="bi bi-card-text"></i> Company/Employee ID
+              </label>
+            </div>
+
+            <div class="file-upload-wrapper">
+              <label class="file-upload-label">
+                <i class="bi bi-upload"></i> Upload ID Card (image/pdf)
+              </label>
+              <div class="file-upload-input">
+                <input 
+                  type="file" 
+                  name="idCard" 
+                  id="idCard" 
+                  accept="image/*,application/pdf" 
+                  required
+                  onchange="updateFileName(this)"
+                />
+                <button type="button" class="file-upload-button" onclick="document.getElementById('idCard').click()">
+                  <i class="bi bi-folder2-open"></i> Choose File
+                </button>
+              </div>
+              <div class="file-name" id="fileName">No file chosen</div>
+            </div>
+
+            <button type="submit" class="btn-modern btn-primary-modern" style="width: 100%; justify-content: center; padding: 1rem; font-size: 1.1rem; font-weight: 600;">
+              <i class="bi bi-send-fill"></i> Submit for Review
+            </button>
+          </form>
+
+          <div style="margin-top: 2rem; text-align: center; padding-top: 2rem; border-top: 1px solid var(--color-border);">
+            <p style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem;">Already have an account?</p>
+            <a th:href="@{/login}" style="color: var(--color-primary); text-decoration: none; font-weight: 500;">
+              <i class="bi bi-box-arrow-in-right"></i> Sign In
+            </a>
+            <span style="color: #d1d5db; margin: 0 0.5rem;">|</span>
+            <a th:href="@{/register}" style="color: var(--color-primary); text-decoration: none; font-weight: 500;">
+              <i class="bi bi-person-plus"></i> Register as Job Seeker
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function updateFileName(input) {
+      const fileName = input.files[0] ? input.files[0].name : 'No file chosen';
+      document.getElementById('fileName').textContent = fileName;
+    }
+
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar-modern');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+  </script>
+</body>
+</html>

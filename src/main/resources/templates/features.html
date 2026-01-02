@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Features · NextHire</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/modern-styles.css}" href="/css/modern-styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Inter', 'Poppins', sans-serif;
+    }
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+    .logo-svg {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+    .logo-svg-large {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 2rem;
+      display: block;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .hero-logo-wrapper {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 1.5rem;
+    }
+    .hero-section {
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: var(--radius);
+      margin-bottom: 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .brand-illustration {
+      position: absolute;
+      opacity: 0.1;
+      z-index: 0;
+    }
+    .brand-illustration-1 {
+      top: 10%;
+      right: 5%;
+      width: 200px;
+      height: 200px;
+    }
+    .brand-illustration-2 {
+      bottom: 10%;
+      left: 5%;
+      width: 150px;
+      height: 150px;
+    }
+    .hero-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: rotate 20s linear infinite;
+    }
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .hero-title {
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      position: relative;
+      z-index: 1;
+      color: white;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+    .hero-subtitle {
+      font-size: 1.25rem;
+      opacity: 0.95;
+      margin-bottom: 2rem;
+      position: relative;
+      z-index: 1;
+      color: rgba(255, 255, 255, 0.95);
+      font-weight: 400;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+      margin: 3rem 0;
+    }
+    .feature-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.06);
+      transition: all 0.3s ease;
+      border: 1px solid #e5e7eb;
+      position: relative;
+      overflow: hidden;
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--color-primary), var(--color-accent));
+      transform: scaleY(0);
+      transition: transform 0.3s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 25px rgba(0,0,0,0.1), 0 10px 10px rgba(0,0,0,0.04);
+    }
+    .feature-card:hover::before {
+      transform: scaleY(1);
+    }
+    .feature-icon-wrapper {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 14px rgba(102, 126, 234, 0.4);
+    }
+    .feature-icon-wrapper i {
+      font-size: 2rem;
+      color: white;
+    }
+    .feature-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: #111827;
+      line-height: 1.3;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+    .feature-description {
+      color: #374151;
+      line-height: 1.8;
+      margin-bottom: 1.5rem;
+      font-size: 1rem;
+      flex-grow: 1;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+    .feature-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: #f3f4f6;
+      border-radius: 20px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 1rem;
+      border: 1px solid #e5e7eb;
+    }
+    .stats-section {
+      background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+      border-radius: var(--radius);
+      padding: 4rem 2rem;
+      margin: 4rem 0;
+      text-align: center;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    .stat-item {
+      display: inline-block;
+      padding: 2rem;
+      margin: 0 1rem;
+      transition: transform 0.2s;
+    }
+    .stat-item:hover {
+      transform: translateY(-4px);
+    }
+    .stat-number {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    .stat-label {
+      font-size: 1.125rem;
+      color: #1f2937;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+    .cta-section {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: var(--radius);
+      padding: 4rem 2rem;
+      text-align: center;
+      color: white;
+      margin: 4rem 0;
+    }
+    .cta-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+    .cta-subtitle {
+      font-size: 1.125rem;
+      opacity: 0.95;
+      margin-bottom: 2rem;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+    .demo-button {
+      background: white;
+      color: #667eea;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+    .demo-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    .section-title {
+      font-size: 2.75rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 1rem;
+      color: #111827;
+      line-height: 1.2;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+    .section-subtitle {
+      text-align: center;
+      color: #6b7280;
+      font-size: 1.25rem;
+      margin-bottom: 3rem;
+      font-weight: 400;
+      line-height: 1.6;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+    .testimonial-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+      border: 1px solid #e5e7eb;
+      transition: all 0.3s ease;
+      overflow: hidden;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .testimonial-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+    }
+    .testimonial-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .nav-link:hover {
+      color: #667eea !important;
+    }
+    .navbar-modern {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    /* Carousel Styles - Google Inspired */
+    .carousel-container {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      margin: 4rem auto;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .carousel-slides {
+      display: flex;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: transform;
+    }
+    .carousel-slide {
+      min-width: 100%;
+      padding: 4rem 3rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .carousel-slide:nth-child(2) {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    .carousel-slide:nth-child(3) {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    .carousel-slide::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: rotate 20s linear infinite;
+    }
+    .carousel-slide-content {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+    }
+    .carousel-slide-icon {
+      font-size: 4rem;
+      margin-bottom: 1.5rem;
+      opacity: 0.9;
+    }
+    .carousel-slide-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+    .carousel-slide-description {
+      font-size: 1.25rem;
+      opacity: 0.95;
+      line-height: 1.6;
+      margin-bottom: 2rem;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;
+    }
+    .carousel-controls {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 0.75rem;
+      z-index: 10;
+    }
+    .carousel-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.5);
+      border: 2px solid rgba(255,255,255,0.8);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .carousel-dot.active {
+      background: white;
+      width: 32px;
+      border-radius: 6px;
+    }
+    .carousel-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.2);
+      border: 2px solid rgba(255,255,255,0.5);
+      color: white;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 10;
+      font-size: 1.25rem;
+    }
+    .carousel-nav:hover {
+      background: rgba(255,255,255,0.3);
+      border-color: white;
+      transform: translateY(-50%) scale(1.1);
+    }
+    .carousel-nav.prev {
+      left: 1.5rem;
+    }
+    .carousel-nav.next {
+      right: 1.5rem;
+    }
+    /* Job Carousel Styles - Professional Job Portal Design */
+    .jobs-carousel-container {
+      position: relative;
+      width: 100%;
+      max-width: 1400px;
+      margin: 4rem auto;
+      padding: 0 1rem;
+    }
+    .carousel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .carousel-header h2 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: #111827;
+      margin: 0;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .carousel-nav-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .carousel-nav-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid #e5e7eb;
+      background: white;
+      color: #667eea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 1.25rem;
+    }
+    .carousel-nav-btn:hover {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+      transform: scale(1.1);
+    }
+    .carousel-nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .jobs-carousel-wrapper {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+    .jobs-carousel-track {
+      display: flex;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      gap: 1.5rem;
+    }
+    .carousel-job-slide {
+      min-width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      padding: 0.5rem;
+    }
+    .carousel-job-card {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border: 1px solid #e5e7eb;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .carousel-job-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+    .carousel-job-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .carousel-job-card:hover::before {
+      transform: scaleX(1);
+    }
+    .carousel-job-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 1rem;
+      gap: 1rem;
+    }
+    .carousel-job-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #111827;
+      margin: 0 0 0.5rem 0;
+      line-height: 1.4;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .carousel-job-company {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #667eea;
+      margin: 0.5rem 0;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .carousel-job-location {
+      font-size: 0.9rem;
+      color: #6b7280;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0.25rem 0;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .carousel-job-description {
+      font-size: 0.95rem;
+      color: #374151;
+      line-height: 1.6;
+      margin: 1rem 0;
+      flex-grow: 1;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .carousel-job-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+    .carousel-job-tag {
+      padding: 0.375rem 0.75rem;
+      background: #f3f4f6;
+      color: #374151;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .carousel-job-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid #e5e7eb;
+    }
+    .carousel-job-salary {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #10b981;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .carousel-job-apply-btn {
+      padding: 0.625rem 1.5rem;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .carousel-job-apply-btn:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      color: white;
+    }
+    .carousel-indicators {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 2rem;
+    }
+    .carousel-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #d1d5db;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      padding: 0;
+    }
+    .carousel-indicator.active {
+      background: #667eea;
+      width: 32px;
+      border-radius: 6px;
+    }
+    @media (max-width: 768px) {
+      .logo-svg {
+        width: 32px;
+        height: 32px;
+      }
+      .logo-svg-large {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 1.5rem;
+      }
+      .brand-illustration-1 {
+        width: 120px;
+        height: 120px;
+        top: 5%;
+        right: 2%;
+      }
+      .brand-illustration-2 {
+        width: 100px;
+        height: 100px;
+        bottom: 5%;
+        left: 2%;
+      }
+      .carousel-slide {
+        padding: 3rem 2rem;
+      }
+      .carousel-slide-title {
+        font-size: 2rem;
+        padding: 0 1rem;
+      }
+      .carousel-slide-description {
+        font-size: 1.125rem;
+        padding: 0 1rem;
+      }
+      .carousel-slide-icon {
+        font-size: 3rem;
+      }
+      .carousel-nav {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+      }
+      .carousel-nav.prev {
+        left: 1rem;
+      }
+      .carousel-nav.next {
+        right: 1rem;
+      }
+      .carousel-job-slide {
+        grid-template-columns: 1fr;
+      }
+      .carousel-header h2 {
+        font-size: 1.75rem;
+      }
+      .carousel-job-card {
+        padding: 1.5rem;
+      }
+      .section-title {
+        font-size: 2rem;
+        padding: 0 1rem;
+      }
+      .section-subtitle {
+        padding: 0 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Modern Navbar -->
+  <nav class="navbar-modern">
+    <div class="container-modern" style="max-width: 1400px; padding: 0 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <a class="navbar-brand logo-container" th:href="@{/home}">
+          <svg class="logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <!-- Stylized N - Left bar and diagonal -->
+            <path d="M30 30 L30 170 L80 170 L80 100 L120 170 L120 30 Z" fill="#21577B"/>
+            <!-- Upper right portion - lighter teal -->
+            <path d="M120 30 L120 100 L170 30 L170 100 L120 100 Z" fill="#299E9D"/>
+            <!-- Lower right portion - white (negative space) -->
+            <path d="M120 100 L170 100 L170 170 L120 170 Z" fill="white"/>
+            <!-- NEXTHIRE Text -->
+            <text x="100" y="185" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#21577B" text-anchor="middle">NEXTHIRE</text>
+          </svg>
+        </a>
+        <ul class="navbar-nav" style="flex-direction: row; align-items: center; gap: 0.75rem;">
+          <li><a class="nav-link" th:href="@{/home}" style="display: flex; align-items: center; gap: 0.5rem; color: #374151; font-weight: 500; transition: color 0.2s;">
+            <i class="bi bi-house-door-fill" style="font-size: 1rem;"></i> Home
+          </a></li>
+          <li><a class="nav-link" th:href="@{/viewalljobs}" style="display: flex; align-items: center; gap: 0.5rem; color: #374151; font-weight: 500; transition: color 0.2s;">
+            <i class="bi bi-briefcase-fill" style="font-size: 1rem;"></i> Browse Jobs
+          </a></li>
+          <li><a class="nav-link" th:href="@{/features}" style="display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: #667eea; transition: color 0.2s;">
+            <i class="bi bi-star-fill" style="font-size: 1rem;"></i> Features
+          </a></li>
+          <li sec:authorize="hasRole('EMPLOYER')"><a class="nav-link" th:href="@{/addjob}" style="display: flex; align-items: center; gap: 0.5rem; color: #374151; font-weight: 500; transition: color 0.2s;">
+            <i class="bi bi-plus-circle-fill" style="font-size: 1rem;"></i> Post Job
+          </a></li>
+          <li sec:authorize="isAnonymous()" style="display: flex; align-items: center; gap: 0.75rem;">
+            <a class="nav-link" th:href="@{/login}" style="display: flex; align-items: center; gap: 0.5rem; color: #374151; font-weight: 500; padding: 0.5rem 1rem; transition: all 0.2s; border-radius: 8px;">
+              <i class="bi bi-box-arrow-in-right" style="font-size: 1rem;"></i> Login
+            </a>
+            <a class="btn-modern btn-primary-modern" th:href="@{/register}" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1.5rem; font-weight: 600; transition: all 0.2s;">
+              <i class="bi bi-person-plus-fill"></i> Register
+            </a>
+          </li>
+          <li sec:authorize="isAuthenticated()" style="display: flex; align-items: center; gap: 1rem;">
+            <a class="nav-link" th:href="@{/dashboard/user}" sec:authorize="!hasRole('EMPLOYER') and !hasRole('ADMIN')" style="display: flex; align-items: center; gap: 0.5rem; color: #374151; font-weight: 500;">
+              <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a class="nav-link" th:href="@{/dashboard/hr}" sec:authorize="hasRole('EMPLOYER')" style="display: flex; align-items: center; gap: 0.5rem; color: #374151; font-weight: 500;">
+              <i class="bi bi-building"></i> HR Dashboard
+            </a>
+            <a class="nav-link" th:href="@{/dashboard/admin}" sec:authorize="hasRole('ADMIN')" style="display: flex; align-items: center; gap: 0.5rem; color: #374151; font-weight: 500;">
+              <i class="bi bi-shield-check"></i> Admin
+            </a>
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+              <button class="btn-modern btn-outline-modern" type="submit" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem;">
+                <i class="bi bi-box-arrow-right"></i> Logout
+              </button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-modern fade-in">
+    <!-- Hero Section -->
+    <div class="hero-section">
+      <!-- Brand Illustrations -->
+      <svg class="brand-illustration brand-illustration-1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.3" />
+            <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0.1" />
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="80" fill="url(#grad1)"/>
+        <path d="M60 100 L100 60 L140 100 L100 140 Z" fill="white" opacity="0.2"/>
+        <circle cx="100" cy="100" r="20" fill="white" opacity="0.3"/>
+      </svg>
+      <svg class="brand-illustration brand-illustration-2" viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.2" />
+            <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0.05" />
+          </linearGradient>
+        </defs>
+        <rect width="150" height="150" rx="30" fill="url(#grad2)"/>
+        <path d="M40 75 L75 40 L110 75 L75 110 Z" fill="white" opacity="0.15"/>
+      </svg>
+      
+      <!-- NextHire Logo -->
+      <div class="hero-logo-wrapper">
+        <svg class="logo-svg-large" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feMerge>
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Stylized N - Left bar and diagonal (white for hero) -->
+          <path d="M30 30 L30 170 L80 170 L80 100 L120 170 L120 30 Z" fill="white" filter="url(#glow)"/>
+          <!-- Upper right portion -->
+          <path d="M120 30 L120 100 L170 30 L170 100 L120 100 Z" fill="rgba(255,255,255,0.8)"/>
+          <!-- Lower right portion - white (negative space) -->
+          <path d="M120 100 L170 100 L170 170 L120 170 Z" fill="rgba(255,255,255,0.4)"/>
+          <!-- NEXTHIRE Text -->
+          <text x="100" y="185" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="white" text-anchor="middle" opacity="0.95">NEXTHIRE</text>
+        </svg>
+      </div>
+      
+      <h1 class="hero-title">Everything You Need to Succeed</h1>
+      <p class="hero-subtitle">A complete job portal platform with AI-powered features, real-time chat, and intelligent matching</p>
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; z-index: 1;">
+        <a class="btn-modern" style="background: white; color: #667eea; padding: 1rem 2rem; font-size: 1.125rem; font-weight: 600;" th:href="@{/register}">
+          <i class="bi bi-rocket-takeoff"></i> Get Started Free
+        </a>
+        <a class="btn-modern" style="background: rgba(255,255,255,0.2); color: white; border: 2px solid white; padding: 1rem 2rem; font-size: 1.125rem; font-weight: 600;" th:href="@{/viewalljobs}">
+          <i class="bi bi-search"></i> Browse Jobs
+        </a>
+      </div>
+    </div>
+
+    <!-- Carousel Section - Google Inspired -->
+    <div class="carousel-container">
+      <div class="carousel-slides" id="carouselSlides">
+        <!-- Slide 1 -->
+        <div class="carousel-slide">
+          <div class="carousel-slide-content">
+            <div class="carousel-slide-icon">
+              <i class="bi bi-magic"></i>
+            </div>
+            <h2 class="carousel-slide-title">AI-Powered Job Matching</h2>
+            <p class="carousel-slide-description">
+              Our advanced AI analyzes your skills, experience, and career goals to match you with the perfect job opportunities. Get personalized recommendations that align with your aspirations.
+            </p>
+            <a class="btn-modern" style="background: white; color: #667eea; padding: 0.875rem 2rem; font-weight: 600; border-radius: 8px; display: inline-flex; align-items: center; gap: 0.5rem;" th:href="@{/viewalljobs}">
+              <i class="bi bi-search"></i> Explore Jobs
+            </a>
+          </div>
+        </div>
+        
+        <!-- Slide 2 -->
+        <div class="carousel-slide">
+          <div class="carousel-slide-content">
+            <div class="carousel-slide-icon">
+              <i class="bi bi-chat-dots"></i>
+            </div>
+            <h2 class="carousel-slide-title">Real-Time Chat Support</h2>
+            <p class="carousel-slide-description">
+              Connect instantly with HR teams and get answers to your questions. Our real-time chat system ensures you're always in touch with recruiters and can discuss opportunities seamlessly.
+            </p>
+            <a class="btn-modern" style="background: white; color: #f5576c; padding: 0.875rem 2rem; font-weight: 600; border-radius: 8px; display: inline-flex; align-items: center; gap: 0.5rem;" th:href="@{/register}">
+              <i class="bi bi-person-plus"></i> Get Started
+            </a>
+          </div>
+        </div>
+        
+        <!-- Slide 3 -->
+        <div class="carousel-slide">
+          <div class="carousel-slide-content">
+            <div class="carousel-slide-icon">
+              <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <h2 class="carousel-slide-title">Career Growth Analytics</h2>
+            <p class="carousel-slide-description">
+              Track your career progress with detailed analytics and AI-powered insights. Get recommendations for skills to learn, career paths to explore, and jobs that match your profile perfectly.
+            </p>
+            <a class="btn-modern" style="background: white; color: #00f2fe; padding: 0.875rem 2rem; font-weight: 600; border-radius: 8px; display: inline-flex; align-items: center; gap: 0.5rem;" th:href="@{/register}">
+              <i class="bi bi-rocket-takeoff"></i> Start Your Journey
+            </a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Navigation Arrows -->
+      <button class="carousel-nav prev" id="carouselPrev" aria-label="Previous slide">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <button class="carousel-nav next" id="carouselNext" aria-label="Next slide">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+      
+      <!-- Dots Indicator -->
+      <div class="carousel-controls">
+        <span class="carousel-dot active" data-slide="0"></span>
+        <span class="carousel-dot" data-slide="1"></span>
+        <span class="carousel-dot" data-slide="2"></span>
+      </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats-section">
+      <div class="stat-item">
+        <i class="bi bi-briefcase-fill" style="font-size: 2.5rem; color: #667eea; margin-bottom: 1rem; display: block;"></i>
+        <div class="stat-number" th:text="${totalJobs != null ? totalJobs : '500+'}">500+</div>
+        <div class="stat-label">Active Jobs</div>
+      </div>
+      <div class="stat-item">
+        <i class="bi bi-people-fill" style="font-size: 2.5rem; color: #f093fb; margin-bottom: 1rem; display: block;"></i>
+        <div class="stat-number" th:text="${totalUsers != null ? totalUsers : '10K+'}">10K+</div>
+        <div class="stat-label">Active Users</div>
+      </div>
+      <div class="stat-item">
+        <i class="bi bi-building" style="font-size: 2.5rem; color: #4facfe; margin-bottom: 1rem; display: block;"></i>
+        <div class="stat-number" th:text="${totalCompanies != null ? totalCompanies : '200+'}">200+</div>
+        <div class="stat-label">Companies</div>
+      </div>
+      <div class="stat-item">
+        <i class="bi bi-trophy-fill" style="font-size: 2.5rem; color: #f59e0b; margin-bottom: 1rem; display: block;"></i>
+        <div class="stat-number">95%</div>
+        <div class="stat-label">Success Rate</div>
+      </div>
+    </div>
+
+    <!-- Featured Jobs Carousel - Professional Job Portal Style -->
+    <div class="jobs-carousel-container">
+      <div class="carousel-header">
+        <h2>Featured Job Opportunities</h2>
+        <div class="carousel-nav-buttons">
+          <button class="carousel-nav-btn" id="jobsCarouselPrevBtn" aria-label="Previous slide">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <button class="carousel-nav-btn" id="jobsCarouselNextBtn" aria-label="Next slide">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div class="jobs-carousel-wrapper">
+        <div class="jobs-carousel-track" id="jobsCarouselTrack">
+          <!-- Slide 1 -->
+          <div class="carousel-job-slide">
+            <div class="carousel-job-card">
+              <div class="carousel-job-header">
+                <div style="flex: 1; min-width: 0;">
+                  <h3 class="carousel-job-title">Senior Full Stack Developer</h3>
+                  <p class="carousel-job-company">Tech Innovations Inc.</p>
+                  <p class="carousel-job-location">
+                    <i class="bi bi-geo-alt-fill"></i> San Francisco, CA · Remote
+                  </p>
+                </div>
+                <i class="bi bi-bookmark" style="font-size: 1.5rem; color: #d1d5db; cursor: pointer; flex-shrink: 0;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"></i>
+              </div>
+              <p class="carousel-job-description">
+                Join our dynamic team to build scalable web applications using React, Node.js, and cloud technologies. Work on cutting-edge projects with a collaborative team.
+              </p>
+              <div class="carousel-job-tags">
+                <span class="carousel-job-tag">React</span>
+                <span class="carousel-job-tag">Node.js</span>
+                <span class="carousel-job-tag">AWS</span>
+                <span class="carousel-job-tag">5+ years</span>
+              </div>
+              <div class="carousel-job-footer">
+                <span class="carousel-job-salary">$120K - $150K</span>
+                <a th:href="@{/viewalljobs}" class="carousel-job-apply-btn">
+                  <i class="bi bi-send"></i> Apply Now
+                </a>
+              </div>
+            </div>
+            
+            <div class="carousel-job-card">
+              <div class="carousel-job-header">
+                <div style="flex: 1; min-width: 0;">
+                  <h3 class="carousel-job-title">Data Engineer</h3>
+                  <p class="carousel-job-company">DataFlow Solutions</p>
+                  <p class="carousel-job-location">
+                    <i class="bi bi-geo-alt-fill"></i> New York, NY · Hybrid
+                  </p>
+                </div>
+                <i class="bi bi-bookmark" style="font-size: 1.5rem; color: #d1d5db; cursor: pointer; flex-shrink: 0;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"></i>
+              </div>
+              <p class="carousel-job-description">
+                Design and implement data pipelines, work with big data technologies, and help build our analytics infrastructure. Experience with Spark and Kafka required.
+              </p>
+              <div class="carousel-job-tags">
+                <span class="carousel-job-tag">Python</span>
+                <span class="carousel-job-tag">Spark</span>
+                <span class="carousel-job-tag">Kafka</span>
+                <span class="carousel-job-tag">4+ years</span>
+              </div>
+              <div class="carousel-job-footer">
+                <span class="carousel-job-salary">$130K - $160K</span>
+                <a th:href="@{/viewalljobs}" class="carousel-job-apply-btn">
+                  <i class="bi bi-send"></i> Apply Now
+                </a>
+              </div>
+            </div>
+            
+            <div class="carousel-job-card">
+              <div class="carousel-job-header">
+                <div style="flex: 1; min-width: 0;">
+                  <h3 class="carousel-job-title">Product Manager</h3>
+                  <p class="carousel-job-company">InnovateTech</p>
+                  <p class="carousel-job-location">
+                    <i class="bi bi-geo-alt-fill"></i> Austin, TX · Remote
+                  </p>
+                </div>
+                <i class="bi bi-bookmark" style="font-size: 1.5rem; color: #d1d5db; cursor: pointer; flex-shrink: 0;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"></i>
+              </div>
+              <p class="carousel-job-description">
+                Lead product strategy for our SaaS platform. Work with engineering, design, and business teams to deliver exceptional user experiences and drive growth.
+              </p>
+              <div class="carousel-job-tags">
+                <span class="carousel-job-tag">Product Strategy</span>
+                <span class="carousel-job-tag">Agile</span>
+                <span class="carousel-job-tag">SaaS</span>
+                <span class="carousel-job-tag">6+ years</span>
+              </div>
+              <div class="carousel-job-footer">
+                <span class="carousel-job-salary">$140K - $170K</span>
+                <a th:href="@{/viewalljobs}" class="carousel-job-apply-btn">
+                  <i class="bi bi-send"></i> Apply Now
+                </a>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Slide 2 -->
+          <div class="carousel-job-slide">
+            <div class="carousel-job-card">
+              <div class="carousel-job-header">
+                <div style="flex: 1; min-width: 0;">
+                  <h3 class="carousel-job-title">DevOps Engineer</h3>
+                  <p class="carousel-job-company">CloudScale Systems</p>
+                  <p class="carousel-job-location">
+                    <i class="bi bi-geo-alt-fill"></i> Seattle, WA · Hybrid
+                  </p>
+                </div>
+                <i class="bi bi-bookmark" style="font-size: 1.5rem; color: #d1d5db; cursor: pointer; flex-shrink: 0;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"></i>
+              </div>
+              <p class="carousel-job-description">
+                Build and maintain CI/CD pipelines, manage cloud infrastructure, and ensure system reliability. Experience with Kubernetes and Docker required.
+              </p>
+              <div class="carousel-job-tags">
+                <span class="carousel-job-tag">Kubernetes</span>
+                <span class="carousel-job-tag">Docker</span>
+                <span class="carousel-job-tag">AWS</span>
+                <span class="carousel-job-tag">5+ years</span>
+              </div>
+              <div class="carousel-job-footer">
+                <span class="carousel-job-salary">$125K - $155K</span>
+                <a th:href="@{/viewalljobs}" class="carousel-job-apply-btn">
+                  <i class="bi bi-send"></i> Apply Now
+                </a>
+              </div>
+            </div>
+            
+            <div class="carousel-job-card">
+              <div class="carousel-job-header">
+                <div style="flex: 1; min-width: 0;">
+                  <h3 class="carousel-job-title">UX Designer</h3>
+                  <p class="carousel-job-company">DesignStudio Pro</p>
+                  <p class="carousel-job-location">
+                    <i class="bi bi-geo-alt-fill"></i> Los Angeles, CA · Remote
+                  </p>
+                </div>
+                <i class="bi bi-bookmark" style="font-size: 1.5rem; color: #d1d5db; cursor: pointer; flex-shrink: 0;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"></i>
+              </div>
+              <p class="carousel-job-description">
+                Create intuitive and beautiful user experiences for web and mobile applications. Collaborate with product and engineering teams to bring designs to life.
+              </p>
+              <div class="carousel-job-tags">
+                <span class="carousel-job-tag">Figma</span>
+                <span class="carousel-job-tag">UI/UX</span>
+                <span class="carousel-job-tag">Prototyping</span>
+                <span class="carousel-job-tag">4+ years</span>
+              </div>
+              <div class="carousel-job-footer">
+                <span class="carousel-job-salary">$100K - $130K</span>
+                <a th:href="@{/viewalljobs}" class="carousel-job-apply-btn">
+                  <i class="bi bi-send"></i> Apply Now
+                </a>
+              </div>
+            </div>
+            
+            <div class="carousel-job-card">
+              <div class="carousel-job-header">
+                <div style="flex: 1; min-width: 0;">
+                  <h3 class="carousel-job-title">Machine Learning Engineer</h3>
+                  <p class="carousel-job-company">AI Innovations Lab</p>
+                  <p class="carousel-job-location">
+                    <i class="bi bi-geo-alt-fill"></i> Boston, MA · Hybrid
+                  </p>
+                </div>
+                <i class="bi bi-bookmark" style="font-size: 1.5rem; color: #d1d5db; cursor: pointer; flex-shrink: 0;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"></i>
+              </div>
+              <p class="carousel-job-description">
+                Develop and deploy machine learning models for production systems. Work with large datasets and cutting-edge AI technologies to solve complex problems.
+              </p>
+              <div class="carousel-job-tags">
+                <span class="carousel-job-tag">Python</span>
+                <span class="carousel-job-tag">TensorFlow</span>
+                <span class="carousel-job-tag">MLOps</span>
+                <span class="carousel-job-tag">5+ years</span>
+              </div>
+              <div class="carousel-job-footer">
+                <span class="carousel-job-salary">$150K - $180K</span>
+                <a th:href="@{/viewalljobs}" class="carousel-job-apply-btn">
+                  <i class="bi bi-send"></i> Apply Now
+                </a>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Slide 3 -->
+          <div class="carousel-job-slide">
+            <div class="carousel-job-card">
+              <div class="carousel-job-header">
+                <div style="flex: 1; min-width: 0;">
+                  <h3 class="carousel-job-title">Backend Developer</h3>
+                  <p class="carousel-job-company">ServerTech Solutions</p>
+                  <p class="carousel-job-location">
+                    <i class="bi bi-geo-alt-fill"></i> Chicago, IL · Remote
+                  </p>
+                </div>
+                <i class="bi bi-bookmark" style="font-size: 1.5rem; color: #d1d5db; cursor: pointer; flex-shrink: 0;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"></i>
+              </div>
+              <p class="carousel-job-description">
+                Build robust and scalable backend systems using Java, Spring Boot, and microservices architecture. Work on high-traffic applications serving millions of users.
+              </p>
+              <div class="carousel-job-tags">
+                <span class="carousel-job-tag">Java</span>
+                <span class="carousel-job-tag">Spring Boot</span>
+                <span class="carousel-job-tag">Microservices</span>
+                <span class="carousel-job-tag">4+ years</span>
+              </div>
+              <div class="carousel-job-footer">
+                <span class="carousel-job-salary">$115K - $145K</span>
+                <a th:href="@{/viewalljobs}" class="carousel-job-apply-btn">
+                  <i class="bi bi-send"></i> Apply Now
+                </a>
+              </div>
+            </div>
+            
+            <div class="carousel-job-card">
+              <div class="carousel-job-header">
+                <div style="flex: 1; min-width: 0;">
+                  <h3 class="carousel-job-title">Security Engineer</h3>
+                  <p class="carousel-job-company">SecureNet Corp</p>
+                  <p class="carousel-job-location">
+                    <i class="bi bi-geo-alt-fill"></i> Washington, DC · Hybrid
+                  </p>
+                </div>
+                <i class="bi bi-bookmark" style="font-size: 1.5rem; color: #d1d5db; cursor: pointer; flex-shrink: 0;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"></i>
+              </div>
+              <p class="carousel-job-description">
+                Protect our systems and data from security threats. Conduct security audits, implement security best practices, and respond to security incidents.
+              </p>
+              <div class="carousel-job-tags">
+                <span class="carousel-job-tag">Cybersecurity</span>
+                <span class="carousel-job-tag">Penetration Testing</span>
+                <span class="carousel-job-tag">SOC</span>
+                <span class="carousel-job-tag">6+ years</span>
+              </div>
+              <div class="carousel-job-footer">
+                <span class="carousel-job-salary">$135K - $165K</span>
+                <a th:href="@{/viewalljobs}" class="carousel-job-apply-btn">
+                  <i class="bi bi-send"></i> Apply Now
+                </a>
+              </div>
+            </div>
+            
+            <div class="carousel-job-card">
+              <div class="carousel-job-header">
+                <div style="flex: 1; min-width: 0;">
+                  <h3 class="carousel-job-title">Mobile App Developer</h3>
+                  <p class="carousel-job-company">MobileFirst Inc.</p>
+                  <p class="carousel-job-location">
+                    <i class="bi bi-geo-alt-fill"></i> Miami, FL · Remote
+                  </p>
+                </div>
+                <i class="bi bi-bookmark" style="font-size: 1.5rem; color: #d1d5db; cursor: pointer; flex-shrink: 0;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"></i>
+              </div>
+              <p class="carousel-job-description">
+                Develop native and cross-platform mobile applications for iOS and Android. Work with React Native or Flutter to build beautiful, performant mobile apps.
+              </p>
+              <div class="carousel-job-tags">
+                <span class="carousel-job-tag">React Native</span>
+                <span class="carousel-job-tag">Flutter</span>
+                <span class="carousel-job-tag">Mobile</span>
+                <span class="carousel-job-tag">4+ years</span>
+              </div>
+              <div class="carousel-job-footer">
+                <span class="carousel-job-salary">$110K - $140K</span>
+                <a th:href="@{/viewalljobs}" class="carousel-job-apply-btn">
+                  <i class="bi bi-send"></i> Apply Now
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="carousel-indicators" id="jobsCarouselIndicators">
+        <button class="carousel-indicator active" data-slide="0" aria-label="Slide 1"></button>
+        <button class="carousel-indicator" data-slide="1" aria-label="Slide 2"></button>
+        <button class="carousel-indicator" data-slide="2" aria-label="Slide 3"></button>
+      </div>
+    </div>
+
+    <!-- Main Features -->
+    <h2 class="section-title">Powerful Features</h2>
+    <p class="section-subtitle">Everything you need to find the perfect job or hire the best talent</p>
+
+    <div class="feature-grid">
+      <!-- Feature 1: AI Job Matching -->
+      <div class="feature-card">
+        <div class="feature-icon-wrapper">
+          <i class="bi bi-magic"></i>
+        </div>
+        <span class="feature-badge">
+          <i class="bi bi-star-fill" style="color: #fbbf24;"></i> AI-Powered
+        </span>
+        <h3 class="feature-title" style="color: #111827;">Smart Job Matching</h3>
+        <p class="feature-description" style="color: #374151;">
+          Our AI analyzes your skills, experience, and preferences to recommend the perfect job opportunities. Get personalized matches that align with your career goals.
+        </p>
+        <a class="btn-modern btn-outline-modern" th:href="@{/viewalljobs}" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-arrow-right"></i> Explore Jobs
+        </a>
+      </div>
+
+      <!-- Feature 2: AI Practice Quiz -->
+      <div class="feature-card">
+        <div class="feature-icon-wrapper" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+          <i class="bi bi-question-circle"></i>
+        </div>
+        <span class="feature-badge">
+          <i class="bi bi-lightning-charge-fill" style="color: #f59e0b;"></i> Dynamic
+        </span>
+        <h3 class="feature-title" style="color: #111827;">AI Practice Quiz</h3>
+        <p class="feature-description" style="color: #374151;">
+          Practice with AI-generated quizzes tailored to your resume skills. Get instant feedback and improve your knowledge with unlimited attempts and new questions every time.
+        </p>
+        <a class="btn-modern btn-outline-modern" th:href="@{/practice/start}" sec:authorize="isAuthenticated()" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-play-circle"></i> Start Practice
+        </a>
+        <a class="btn-modern btn-outline-modern" th:href="@{/register}" sec:authorize="isAnonymous()" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-person-plus"></i> Sign Up to Access
+        </a>
+      </div>
+
+      <!-- Feature 3: Real-Time Chat -->
+      <div class="feature-card">
+        <div class="feature-icon-wrapper" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+          <i class="bi bi-chat-dots"></i>
+        </div>
+        <span class="feature-badge">
+          <i class="bi bi-wifi" style="color: #10b981;"></i> Real-Time
+        </span>
+        <h3 class="feature-title" style="color: #111827;">Live Chat Support</h3>
+        <p class="feature-description" style="color: #374151;">
+          Connect instantly with HR and admin support through real-time chat. Get answers to your questions, discuss opportunities, and stay in touch with recruiters.
+        </p>
+        <a class="btn-modern btn-outline-modern" th:href="@{/dashboard/user}" sec:authorize="isAuthenticated() and !hasRole('EMPLOYER')" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-chat-left"></i> Open Chat
+        </a>
+        <a class="btn-modern btn-outline-modern" th:href="@{/register}" sec:authorize="isAnonymous()" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-person-plus"></i> Sign Up to Chat
+        </a>
+      </div>
+
+      <!-- Feature 4: Resume Builder -->
+      <div class="feature-card">
+        <div class="feature-icon-wrapper" style="background: linear-gradient(135deg, #fa709a, #fee140);">
+          <i class="bi bi-file-earmark-text"></i>
+        </div>
+        <span class="feature-badge">
+          <i class="bi bi-check-circle-fill" style="color: #10b981;"></i> Professional
+        </span>
+        <h3 class="feature-title" style="color: #111827;">Smart Resume Builder</h3>
+        <p class="feature-description" style="color: #374151;">
+          Create a professional resume with our easy-to-use builder. Generate PDF resumes with QR codes for easy sharing. Stand out to employers with a polished profile.
+        </p>
+        <a class="btn-modern btn-outline-modern" th:href="@{/resume/form}" sec:authorize="isAuthenticated()" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-pencil-square"></i> Build Resume
+        </a>
+        <a class="btn-modern btn-outline-modern" th:href="@{/register}" sec:authorize="isAnonymous()" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-person-plus"></i> Sign Up First
+        </a>
+      </div>
+
+      <!-- Feature 5: Interview Coach -->
+      <div class="feature-card">
+        <div class="feature-icon-wrapper" style="background: linear-gradient(135deg, #30cfd0, #330867);">
+          <i class="bi bi-mic"></i>
+        </div>
+        <span class="feature-badge">
+          <i class="bi bi-trophy-fill" style="color: #f59e0b;"></i> Premium
+        </span>
+        <h3 class="feature-title" style="color: #111827;">AI Interview Coach</h3>
+        <p class="feature-description" style="color: #374151;">
+          Practice interviews with our AI-powered coach. Get real-time feedback on your answers, improve your communication skills, and boost your confidence.
+        </p>
+        <a class="btn-modern btn-outline-modern" th:href="@{/interview/start}" sec:authorize="isAuthenticated()" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-play-circle"></i> Start Interview
+        </a>
+        <a class="btn-modern btn-outline-modern" th:href="@{/register}" sec:authorize="isAnonymous()" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-person-plus"></i> Sign Up
+        </a>
+      </div>
+
+      <!-- Feature 6: Coding Coach -->
+      <div class="feature-card">
+        <div class="feature-icon-wrapper" style="background: linear-gradient(135deg, #a8edea, #fed6e3);">
+          <i class="bi bi-code-square"></i>
+        </div>
+        <span class="feature-badge">
+          <i class="bi bi-code-slash" style="color: #8b5cf6;"></i> Technical
+        </span>
+        <h3 class="feature-title" style="color: #111827;">AI Coding Coach</h3>
+        <p class="feature-description" style="color: #374151;">
+          Master coding interviews with our AI coding coach. Practice solving real coding problems, get instant feedback, and improve your programming skills.
+        </p>
+        <a class="btn-modern btn-outline-modern" th:href="@{/interview/coding/start}" sec:authorize="isAuthenticated()" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-terminal"></i> Start Coding
+        </a>
+        <a class="btn-modern btn-outline-modern" th:href="@{/register}" sec:authorize="isAnonymous()" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-person-plus"></i> Sign Up
+        </a>
+      </div>
+
+      <!-- Feature 7: Career Analytics -->
+      <div class="feature-card">
+        <div class="feature-icon-wrapper" style="background: linear-gradient(135deg, #ffecd2, #fcb69f);">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <span class="feature-badge">
+          <i class="bi bi-bar-chart-fill" style="color: #3b82f6;"></i> Analytics
+        </span>
+        <h3 class="feature-title" style="color: #111827;">Career Analytics</h3>
+        <p class="feature-description" style="color: #374151;">
+          Track your career progress with detailed analytics. Get AI-powered recommendations for skills to learn, career paths to explore, and jobs that match your profile.
+        </p>
+        <a class="btn-modern btn-outline-modern" th:href="@{/career/analytics}" sec:authorize="isAuthenticated()" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-graph-up"></i> View Analytics
+        </a>
+        <a class="btn-modern btn-outline-modern" th:href="@{/register}" sec:authorize="isAnonymous()" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-person-plus"></i> Sign Up
+        </a>
+      </div>
+
+      <!-- Feature 8: HR Dashboard -->
+      <div class="feature-card">
+        <div class="feature-icon-wrapper" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+          <i class="bi bi-building"></i>
+        </div>
+        <span class="feature-badge">
+          <i class="bi bi-briefcase-fill" style="color: #22c55e;"></i> For Employers
+        </span>
+        <h3 class="feature-title" style="color: #111827;">HR Dashboard</h3>
+        <p class="feature-description" style="color: #374151;">
+          Comprehensive HR dashboard to manage job postings, review applications, track candidate performance, and communicate with shortlisted candidates.
+        </p>
+        <a class="btn-modern btn-outline-modern" th:href="@{/dashboard/hr}" sec:authorize="hasRole('EMPLOYER')" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-speedometer2"></i> Open Dashboard
+        </a>
+        <a class="btn-modern btn-outline-modern" th:href="@{/employer/request-registration}" sec:authorize="isAnonymous()" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-shield-check"></i> Apply as HR
+        </a>
+      </div>
+
+      <!-- Feature 9: Notifications -->
+      <div class="feature-card">
+        <div class="feature-icon-wrapper" style="background: linear-gradient(135deg, #fbc2eb, #a6c1ee);">
+          <i class="bi bi-bell"></i>
+        </div>
+        <span class="feature-badge">
+          <i class="bi bi-bell-fill" style="color: #ef4444;"></i> Real-Time
+        </span>
+        <h3 class="feature-title" style="color: #111827;">Smart Notifications</h3>
+        <p class="feature-description" style="color: #374151;">
+          Stay updated with real-time notifications. Get alerts for new job postings, application status updates, quiz results, and important messages.
+        </p>
+        <a class="btn-modern btn-outline-modern" th:href="@{/dashboard/user}" sec:authorize="isAuthenticated()" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-bell"></i> View Notifications
+        </a>
+        <a class="btn-modern btn-outline-modern" th:href="@{/register}" sec:authorize="isAnonymous()" style="width: 100%; justify-content: center; margin-top: auto; font-weight: 600; padding: 0.75rem 1.5rem;">
+          <i class="bi bi-person-plus"></i> Sign Up
+        </a>
+      </div>
+    </div>
+
+    <!-- How It Works Section -->
+    <div style="margin: 6rem 0;">
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-subtitle">Get started in three simple steps</p>
+      
+      <div class="feature-grid" style="margin-top: 3rem;">
+        <div class="feature-card" style="text-align: center;">
+          <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; color: white; font-size: 2rem; font-weight: 700;">1</div>
+          <h3 class="feature-title" style="color: #1f2937; word-wrap: break-word; overflow-wrap: break-word;">Create Your Profile</h3>
+          <p class="feature-description" style="color: #4b5563; word-wrap: break-word; overflow-wrap: break-word;">Sign up and build your professional profile. Upload your resume or use our resume builder to create a standout CV.</p>
+          <a class="btn-modern btn-primary-modern" th:href="@{/register}" style="width: 100%; justify-content: center; margin-top: 1rem;">
+            <i class="bi bi-person-plus"></i> Sign Up Now
+          </a>
+        </div>
+        
+        <div class="feature-card" style="text-align: center;">
+          <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #f093fb, #f5576c); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; color: white; font-size: 2rem; font-weight: 700;">2</div>
+          <h3 class="feature-title" style="color: #1f2937; word-wrap: break-word; overflow-wrap: break-word;">Take Assessments</h3>
+          <p class="feature-description" style="color: #4b5563; word-wrap: break-word; overflow-wrap: break-word;">Complete quizzes and assessments to showcase your skills. Get shortlisted by scoring 60% or above to unlock premium features.</p>
+          <a class="btn-modern btn-primary-modern" th:href="@{/user/quizzes}" sec:authorize="isAuthenticated()" style="width: 100%; justify-content: center; margin-top: 1rem;">
+            <i class="bi bi-clipboard-check"></i> Take Quiz
+          </a>
+          <a class="btn-modern btn-primary-modern" th:href="@{/register}" sec:authorize="isAnonymous()" style="width: 100%; justify-content: center; margin-top: 1rem;">
+            <i class="bi bi-person-plus"></i> Sign Up First
+          </a>
+        </div>
+        
+        <div class="feature-card" style="text-align: center;">
+          <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #4facfe, #00f2fe); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; color: white; font-size: 2rem; font-weight: 700;">3</div>
+          <h3 class="feature-title" style="color: #1f2937; word-wrap: break-word; overflow-wrap: break-word;">Get Hired</h3>
+          <p class="feature-description" style="color: #4b5563; word-wrap: break-word; overflow-wrap: break-word;">Apply to jobs, chat with HR, and land your dream position. Our AI matching ensures you find the perfect fit.</p>
+          <a class="btn-modern btn-primary-modern" th:href="@{/viewalljobs}" style="width: 100%; justify-content: center; margin-top: 1rem;">
+            <i class="bi bi-briefcase"></i> Browse Jobs
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Testimonials Section -->
+    <div style="margin: 6rem 0;">
+      <h2 class="section-title">What Users Say</h2>
+      <p class="section-subtitle">Join thousands of successful job seekers and employers</p>
+      
+      <div class="feature-grid" style="margin-top: 3rem;">
+        <div class="testimonial-card">
+          <div class="testimonial-avatar">S</div>
+          <h4 style="margin-bottom: 0.5rem; font-weight: 700; color: #111827; font-size: 1.25rem; word-wrap: break-word; overflow-wrap: break-word;">Sarah Johnson</h4>
+          <p style="color: #6b7280; font-size: 0.95rem; margin-bottom: 1rem; font-weight: 500; word-wrap: break-word; overflow-wrap: break-word;">Software Developer</p>
+          <p style="color: #374151; line-height: 1.8; font-style: italic; font-size: 1rem; word-wrap: break-word; overflow-wrap: break-word;">"NextHire's AI matching helped me find my dream job in just 2 weeks. The practice quizzes were incredibly helpful!"</p>
+          <div style="margin-top: 1rem;">
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+          </div>
+        </div>
+        
+        <div class="testimonial-card">
+          <div class="testimonial-avatar" style="background: linear-gradient(135deg, #f093fb, #f5576c);">M</div>
+          <h4 style="margin-bottom: 0.5rem; font-weight: 700; color: #111827; font-size: 1.25rem; word-wrap: break-word; overflow-wrap: break-word;">Michael Chen</h4>
+          <p style="color: #6b7280; font-size: 0.95rem; margin-bottom: 1rem; font-weight: 500; word-wrap: break-word; overflow-wrap: break-word;">HR Manager</p>
+          <p style="color: #374151; line-height: 1.8; font-style: italic; font-size: 1rem; word-wrap: break-word; overflow-wrap: break-word;">"The HR dashboard is amazing! I can track candidate performance, manage applications, and chat with candidates all in one place."</p>
+          <div style="margin-top: 1rem;">
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+          </div>
+        </div>
+        
+        <div class="testimonial-card">
+          <div class="testimonial-avatar" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">A</div>
+          <h4 style="margin-bottom: 0.5rem; font-weight: 700; color: #111827; font-size: 1.25rem; word-wrap: break-word; overflow-wrap: break-word;">Alex Rodriguez</h4>
+          <p style="color: #6b7280; font-size: 0.95rem; margin-bottom: 1rem; font-weight: 500; word-wrap: break-word; overflow-wrap: break-word;">Data Scientist</p>
+          <p style="color: #374151; line-height: 1.8; font-style: italic; font-size: 1rem; word-wrap: break-word; overflow-wrap: break-word;">"The AI coding coach helped me prepare for technical interviews. I aced my coding round thanks to the practice sessions!"</p>
+          <div style="margin-top: 1rem;">
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+            <i class="bi bi-star-fill" style="color: #fbbf24;"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="cta-section">
+      <h2 class="cta-title">Ready to Get Started?</h2>
+      <p class="cta-subtitle">Join thousands of job seekers and employers who are already using NextHire</p>
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a class="demo-button" th:href="@{/register}">
+          <i class="bi bi-rocket-takeoff"></i> Create Free Account
+        </a>
+        <a class="demo-button" style="background: rgba(255,255,255,0.2); color: white; border: 2px solid white;" th:href="@{/viewalljobs}">
+          <i class="bi bi-search"></i> Browse Jobs
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer style="background: #1f2937; color: white; padding: 3rem 2rem; margin-top: 4rem;">
+    <div class="container-modern" style="max-width: 1400px; margin: 0 auto;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+            <svg style="width: 48px; height: 48px; flex-shrink: 0;" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <!-- Stylized N - Left bar and diagonal -->
+              <path d="M30 30 L30 170 L80 170 L80 100 L120 170 L120 30 Z" fill="#299E9D"/>
+              <!-- Upper right portion - lighter teal -->
+              <path d="M120 30 L120 100 L170 30 L170 100 L120 100 Z" fill="#299E9D"/>
+              <!-- Lower right portion - white (negative space) -->
+              <path d="M120 100 L170 100 L170 170 L120 170 Z" fill="white"/>
+              <!-- NEXTHIRE Text -->
+              <text x="100" y="185" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#299E9D" text-anchor="middle">NEXTHIRE</text>
+            </svg>
+            <h3 style="margin: 0; color: white; font-size: 1.5rem; font-weight: 700;">NextHire</h3>
+          </div>
+          <p style="color: #d1d5db; line-height: 1.7; font-size: 0.95rem;">Your trusted partner in finding the perfect job or the best talent.</p>
+        </div>
+        <div>
+          <h4 style="margin-bottom: 1rem; color: white; font-size: 1.125rem;">For Job Seekers</h4>
+          <ul style="list-style: none; padding: 0;">
+            <li style="margin-bottom: 0.75rem;"><a th:href="@{/viewalljobs}" style="color: #d1d5db; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: color 0.2s;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"><i class="bi bi-briefcase"></i> Browse Jobs</a></li>
+            <li style="margin-bottom: 0.75rem;"><a th:href="@{/features}" style="color: #d1d5db; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: color 0.2s;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"><i class="bi bi-star"></i> Features</a></li>
+            <li style="margin-bottom: 0.75rem;"><a th:href="@{/register}" style="color: #d1d5db; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: color 0.2s;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"><i class="bi bi-person-plus"></i> Sign Up</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="margin-bottom: 1rem; color: white; font-size: 1.125rem;">For Employers</h4>
+          <ul style="list-style: none; padding: 0;">
+            <li style="margin-bottom: 0.75rem;"><a th:href="@{/employer/request-registration}" style="color: #d1d5db; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: color 0.2s;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"><i class="bi bi-plus-circle"></i> Post Jobs</a></li>
+            <li style="margin-bottom: 0.75rem;"><a th:href="@{/addjob}" sec:authorize="hasRole('EMPLOYER')" style="color: #d1d5db; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: color 0.2s;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"><i class="bi bi-file-earmark-plus"></i> Add Job</a></li>
+            <li style="margin-bottom: 0.75rem;"><a th:href="@{/dashboard/hr}" sec:authorize="hasRole('EMPLOYER')" style="color: #d1d5db; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: color 0.2s;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"><i class="bi bi-speedometer2"></i> HR Dashboard</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="margin-bottom: 1rem; color: white; font-size: 1.125rem;">Support</h4>
+          <ul style="list-style: none; padding: 0;">
+            <li style="margin-bottom: 0.75rem;"><a th:href="@{/home}" style="color: #d1d5db; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: color 0.2s;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"><i class="bi bi-house-door"></i> Home</a></li>
+            <li style="margin-bottom: 0.75rem;"><a th:href="@{/login}" style="color: #d1d5db; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: color 0.2s;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"><i class="bi bi-box-arrow-in-right"></i> Login</a></li>
+            <li style="margin-bottom: 0.75rem;"><a th:href="@{/register}" style="color: #d1d5db; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: color 0.2s;" onmouseover="this.style.color='#667eea'" onmouseout="this.style.color='#d1d5db'"><i class="bi bi-person-plus"></i> Register</a></li>
+          </ul>
+        </div>
+      </div>
+      <div style="border-top: 1px solid #374151; padding-top: 2rem; text-align: center; color: #d1d5db;">
+        <p style="margin: 0; font-size: 0.9rem;">© 2024 NextHire. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar-modern');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // Carousel Functionality - Google Inspired
+    (function() {
+      const slides = document.getElementById('carouselSlides');
+      const dots = document.querySelectorAll('.carousel-dot');
+      const prevBtn = document.getElementById('carouselPrev');
+      const nextBtn = document.getElementById('carouselNext');
+      let currentSlide = 0;
+      let autoPlayInterval;
+      const totalSlides = dots.length;
+
+      function showSlide(index) {
+        // Update slide position
+        slides.style.transform = `translateX(-${index * 100}%)`;
+        
+        // Update dots
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('active', i === index);
+        });
+        
+        currentSlide = index;
+      }
+
+      function nextSlide() {
+        const next = (currentSlide + 1) % totalSlides;
+        showSlide(next);
+      }
+
+      function prevSlide() {
+        const prev = (currentSlide - 1 + totalSlides) % totalSlides;
+        showSlide(prev);
+      }
+
+      function startAutoPlay() {
+        autoPlayInterval = setInterval(nextSlide, 5000); // Change slide every 5 seconds
+      }
+
+      function stopAutoPlay() {
+        clearInterval(autoPlayInterval);
+      }
+
+      // Event listeners
+      nextBtn.addEventListener('click', () => {
+        nextSlide();
+        stopAutoPlay();
+        startAutoPlay();
+      });
+
+      prevBtn.addEventListener('click', () => {
+        prevSlide();
+        stopAutoPlay();
+        startAutoPlay();
+      });
+
+      dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+          showSlide(index);
+          stopAutoPlay();
+          startAutoPlay();
+        });
+      });
+
+      // Pause on hover
+      const carouselContainer = document.querySelector('.carousel-container');
+      carouselContainer.addEventListener('mouseenter', stopAutoPlay);
+      carouselContainer.addEventListener('mouseleave', startAutoPlay);
+
+      // Touch/swipe support for mobile
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      slides.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      });
+
+      slides.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        handleSwipe();
+      });
+
+      function handleSwipe() {
+        if (touchEndX < touchStartX - 50) {
+          nextSlide();
+        }
+        if (touchEndX > touchStartX + 50) {
+          prevSlide();
+        }
+      }
+
+      // Start auto-play
+      startAutoPlay();
+    })();
+
+    // Smooth scroll animation for feature cards
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver(function(entries) {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, observerOptions);
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const featureCards = document.querySelectorAll('.feature-card');
+      featureCards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        card.style.transitionDelay = (index * 0.1) + 's';
+        observer.observe(card);
+      });
+
+      // Jobs Carousel Functionality
+      const jobsCarouselTrack = document.getElementById('jobsCarouselTrack');
+      const jobsPrevBtn = document.getElementById('jobsCarouselPrevBtn');
+      const jobsNextBtn = document.getElementById('jobsCarouselNextBtn');
+      const jobsIndicators = document.querySelectorAll('#jobsCarouselIndicators .carousel-indicator');
+      const jobsSlides = document.querySelectorAll('.carousel-job-slide');
+      
+      if (jobsCarouselTrack && jobsSlides.length > 0) {
+        let currentJobsSlide = 0;
+        const totalJobsSlides = jobsSlides.length;
+        let jobsAutoPlayInterval;
+
+        function updateJobsCarousel() {
+          const translateX = -currentJobsSlide * 100;
+          jobsCarouselTrack.style.transform = `translateX(${translateX}%)`;
+          
+          // Update indicators
+          jobsIndicators.forEach((indicator, index) => {
+            indicator.classList.toggle('active', index === currentJobsSlide);
+          });
+          
+          // Update button states
+          if (jobsPrevBtn) jobsPrevBtn.disabled = currentJobsSlide === 0;
+          if (jobsNextBtn) jobsNextBtn.disabled = currentJobsSlide === totalJobsSlides - 1;
+        }
+
+        function nextJobsSlide() {
+          if (currentJobsSlide < totalJobsSlides - 1) {
+            currentJobsSlide++;
+            updateJobsCarousel();
+          }
+        }
+
+        function prevJobsSlide() {
+          if (currentJobsSlide > 0) {
+            currentJobsSlide--;
+            updateJobsCarousel();
+          }
+        }
+
+        function goToJobsSlide(index) {
+          currentJobsSlide = index;
+          updateJobsCarousel();
+        }
+
+        function startJobsAutoPlay() {
+          jobsAutoPlayInterval = setInterval(() => {
+            if (currentJobsSlide < totalJobsSlides - 1) {
+              nextJobsSlide();
+            } else {
+              currentJobsSlide = 0;
+              updateJobsCarousel();
+            }
+          }, 5000); // Change slide every 5 seconds
+        }
+
+        function stopJobsAutoPlay() {
+          clearInterval(jobsAutoPlayInterval);
+        }
+
+        // Event listeners
+        if (jobsNextBtn) {
+          jobsNextBtn.addEventListener('click', () => {
+            nextJobsSlide();
+            stopJobsAutoPlay();
+            startJobsAutoPlay();
+          });
+        }
+
+        if (jobsPrevBtn) {
+          jobsPrevBtn.addEventListener('click', () => {
+            prevJobsSlide();
+            stopJobsAutoPlay();
+            startJobsAutoPlay();
+          });
+        }
+
+        jobsIndicators.forEach((indicator, index) => {
+          indicator.addEventListener('click', () => {
+            goToJobsSlide(index);
+            stopJobsAutoPlay();
+            startJobsAutoPlay();
+          });
+        });
+
+        // Pause on hover
+        const jobsCarouselContainer = document.querySelector('.jobs-carousel-container');
+        if (jobsCarouselContainer) {
+          jobsCarouselContainer.addEventListener('mouseenter', stopJobsAutoPlay);
+          jobsCarouselContainer.addEventListener('mouseleave', startJobsAutoPlay);
+        }
+
+        // Touch/swipe support for mobile
+        let jobsTouchStartX = 0;
+        let jobsTouchEndX = 0;
+
+        jobsCarouselTrack.addEventListener('touchstart', (e) => {
+          jobsTouchStartX = e.changedTouches[0].screenX;
+        });
+
+        jobsCarouselTrack.addEventListener('touchend', (e) => {
+          jobsTouchEndX = e.changedTouches[0].screenX;
+          handleJobsSwipe();
+        });
+
+        function handleJobsSwipe() {
+          if (jobsTouchEndX < jobsTouchStartX - 50) {
+            nextJobsSlide();
+          }
+          if (jobsTouchEndX > jobsTouchStartX + 50) {
+            prevJobsSlide();
+          }
+        }
+
+        // Initialize
+        updateJobsCarousel();
+        startJobsAutoPlay();
+      }
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Jobs · NextHire</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/modern-styles.css}" href="/css/modern-styles.css" />
+  <style>
+    .job-card {
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .job-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+    .search-container {
+      margin-bottom: 2rem;
+    }
+    .search-input-wrapper {
+      display: flex;
+      gap: 0.5rem;
+      background: white;
+      border-radius: var(--radius);
+      padding: 0.5rem;
+      box-shadow: var(--shadow-sm);
+      border: 2px solid var(--color-border);
+    }
+    .search-input-wrapper:focus-within {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+    }
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      font-family: 'Poppins', sans-serif;
+    }
+    .mic-button, .search-button {
+      background: var(--color-primary);
+      color: white;
+      border: none;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .mic-button:hover, .search-button:hover {
+      background: #1565c0;
+    }
+    .mic-button.listening {
+      background: var(--color-error);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    .voice-status {
+      margin-top: 0.5rem;
+      padding: 0.75rem;
+      background: #eff6ff;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .stop-voice-button {
+      background: var(--color-error);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .search-results-info {
+      padding: 1rem;
+      background: #f0fdf4;
+      border-left: 4px solid var(--color-success);
+      border-radius: var(--radius-sm);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <!-- Modern Navbar -->
+  <nav class="navbar-modern">
+    <div class="container-modern" style="max-width: 1400px; padding: 0 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <a class="navbar-brand" th:href="@{/home}">
+          <i class="bi bi-briefcase-fill"></i> NextHire
+        </a>
+        <ul class="navbar-nav" style="flex-direction: row;">
+          <li><a class="nav-link" th:href="@{/viewalljobs}"><b>Browse Jobs</b></a></li>
+          <li sec:authorize="hasRole('EMPLOYER')"><a class="nav-link" th:href="@{/addjob}">Post Job</a></li>
+          <li sec:authorize="isAnonymous()"><a class="nav-link" th:href="@{/login}">Login</a></li>
+          <li sec:authorize="isAnonymous()"><a class="nav-link" th:href="@{/register}">Register</a></li>
+          <li sec:authorize="isAuthenticated()" style="display: flex; align-items: center; gap: 1rem;">
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+              <button class="btn-modern btn-outline-modern" type="submit" style="padding: 0.5rem 1rem;">Logout</button>
+    </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-modern fade-in">
+    <!-- Flash Message -->
+    <div th:if="${message}" class="card-modern" style="border-left: 4px solid var(--color-warning); margin-bottom: 1.5rem; background: #fffbeb;">
+      <p style="margin: 0; color: #92400e; font-weight: 500;" th:text="${message}"></p>
+  </div>
+
+    <!-- Header -->
+    <div style="margin-bottom: 2rem;">
+      <h1 style="margin-bottom: 0.5rem; font-size: 2.5rem;">All Jobs</h1>
+      <p style="color: #666; margin-bottom: 1.5rem;">Find your next opportunity</p>
+  </div>
+  
+  <!-- Search Bar with Voice Input -->
+  <div class="search-container">
+    <form id="searchForm" method="get" action="/viewalljobs" class="search-form">
+      <div class="search-input-wrapper">
+        <input 
+          type="text" 
+          id="searchInput" 
+          name="search" 
+          placeholder="Search jobs by title, location, or description..." 
+          th:value="${searchQuery}"
+          class="search-input"
+          autocomplete="off"
+        />
+        <button 
+          type="button" 
+          id="micButton" 
+          class="mic-button" 
+          title="Click to search by voice"
+          aria-label="Voice search"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+        <button type="submit" class="search-button" title="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+        </button>
+      </div>
+      <div id="voiceStatus" class="voice-status" style="display: none;">
+        <span id="voiceStatusText"></span>
+        <button type="button" id="stopVoiceButton" class="stop-voice-button">Stop</button>
+      </div>
+    </form>
+  </div>
+  
+  <div id="searchResultsInfo" class="search-results-info" th:if="${searchQuery != null and !searchQuery.isEmpty()}">
+      <p style="margin: 0;">Search results for: <strong th:text="${searchQuery}"></strong> (<span th:text="${jobPosts.size()}"></span> results)</p>
+      <a th:href="@{/viewalljobs}" class="btn-modern btn-outline-modern">Clear Search</a>
+  </div>
+  
+    <!-- Job Cards -->
+    <div class="grid-modern" th:if="${jobPosts != null and !jobPosts.isEmpty()}">
+      <div th:each="job : ${jobPosts}" class="card-modern job-card">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+          <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+              <div class="card-icon" style="background: linear-gradient(135deg, var(--color-primary), #2563eb); width: 48px; height: 48px; min-width: 48px;">
+                <i class="bi bi-briefcase" style="color: white; font-size: 1.25rem;"></i>
+              </div>
+              <div>
+                <h3 style="margin: 0; margin-bottom: 0.25rem; font-size: 1.25rem;" th:text="${job.postProfile}">Profile</h3>
+                <p style="margin: 0; color: #666; font-size: 0.875rem;">Job ID: <span th:text="${job.postId}">1</span></p>
+              </div>
+            </div>
+            <p style="color: #666; margin-bottom: 1rem; line-height: 1.6;" th:text="${job.postDesc}">Description</p>
+          </div>
+        </div>
+        
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; background: #eff6ff; border-radius: var(--radius-sm);">
+            <i class="bi bi-clock-history" style="color: var(--color-primary);"></i>
+            <span style="font-size: 0.875rem; color: #666;"><span th:text="${job.reqExperience}">0</span> yrs exp</span>
+          </div>
+          <div th:if="${job.location != null}" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; background: #f0fdf4; border-radius: var(--radius-sm);">
+            <i class="bi bi-geo-alt" style="color: var(--color-success);"></i>
+            <span style="font-size: 0.875rem; color: #666;" th:text="${job.location}">Location</span>
+          </div>
+          <div th:if="${job.openings != null}" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; background: #fffbeb; border-radius: var(--radius-sm);">
+            <i class="bi bi-people" style="color: var(--color-warning);"></i>
+            <span style="font-size: 0.875rem; color: #666;"><span th:text="${job.openings}">0</span> openings</span>
+          </div>
+          <div th:if="${job.packageAmount != null and !job.packageAmount.isEmpty()}" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-radius: var(--radius-sm); border-left: 3px solid #22c55e;">
+            <i class="bi bi-currency-dollar" style="color: #16a34a; font-weight: bold;"></i>
+            <span style="font-size: 0.875rem; color: #16a34a; font-weight: 600;" th:text="${job.packageAmount}">Package</span>
+          </div>
+        </div>
+
+        <div th:if="${job.postTechStack != null and !job.postTechStack.isEmpty()}" style="margin-bottom: 1rem;">
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            <span th:each="t : ${job.postTechStack}" 
+                  class="btn-modern btn-outline-modern"
+                  style="padding: 0.25rem 0.75rem; font-size: 0.75rem; cursor: default;"
+                  th:text="${t}"></span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-border);">
+          <a class="btn-modern btn-secondary-modern" sec:authorize="hasRole('EMPLOYER')" th:href="@{'/updateJobPost'(postId=${job.postId})}" style="flex: 1; justify-content: center;">
+            <i class="bi bi-pencil"></i> Edit
+          </a>
+          <form sec:authorize="hasRole('EMPLOYER')" th:action="@{'/deleteJobPost/' + ${job.postId}}" method="post" style="flex: 1; margin: 0;">
+            <input type="hidden" name="_method" value="delete" />
+            <button class="btn-modern" style="background: var(--color-error); color: white; width: 100%; justify-content: center;" type="submit">
+              <i class="bi bi-trash"></i> Delete
+            </button>
+          </form>
+          <span sec:authorize="isAuthenticated() and !hasRole('EMPLOYER')" style="flex: 1;">
+            <span th:if="${appliedJobIds != null and appliedJobIds.contains(job.postId)}" style="display: flex; gap: 0.5rem;">
+              <button class="btn-modern btn-secondary-modern" type="button" disabled style="flex: 1; justify-content: center;">
+                <i class="bi bi-check-circle"></i> Applied
+              </button>
+              <a class="btn-modern btn-primary-modern" th:href="@{/user/applications}" style="flex: 1; justify-content: center;">
+                <i class="bi bi-eye"></i> Track
+              </a>
+            </span>
+            <span th:if="${hasActiveApplication != null and hasActiveApplication and (appliedJobIds == null or !appliedJobIds.contains(job.postId))}">
+              <button class="btn-modern" type="button" disabled style="width: 100%; justify-content: center; background: #d1d5db; color: #6b7280; cursor: not-allowed;" title="You have an active application. Wait for HR response or rejection.">
+                <i class="bi bi-lock"></i> Cannot Apply
+              </button>
+            </span>
+            <form th:if="${(appliedJobIds == null or !appliedJobIds.contains(job.postId)) and (hasActiveApplication == null or !hasActiveApplication)}" th:action="@{'/jobs/' + ${job.postId} + '/apply'}" method="post" style="margin: 0;" th:attr="data-apply=${job.postId}">
+              <button class="btn-modern btn-primary-modern" type="submit" style="width: 100%; justify-content: center;">
+                <i class="bi bi-send"></i> Apply Now
+              </button>
+            </form>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div th:if="${jobPosts == null or jobPosts.isEmpty()}" class="card-modern" style="text-align: center; padding: 4rem;">
+      <i class="bi bi-inbox" style="font-size: 4rem; color: #d1d5db; margin-bottom: 1rem; display: block;"></i>
+      <p style="font-size: 1.25rem; margin-bottom: 0.5rem; font-weight: 600; color: var(--color-text);">No jobs available</p>
+      <p style="color: #666; margin-bottom: 2rem;">Check back later for new opportunities</p>
+      <a class="btn-modern btn-primary-modern" th:href="@{/home}">
+        <i class="bi bi-house"></i> Go Home
+      </a>
+    </div>
+
+    <div style="margin-top: 2rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <a class="btn-modern btn-primary-modern" sec:authorize="hasRole('EMPLOYER')" th:href="@{/addjob}">
+        <i class="bi bi-plus-circle"></i> Add Job
+      </a>
+      <a class="btn-modern btn-outline-modern" th:href="@{/home}">
+        <i class="bi bi-house"></i> Home
+      </a>
+    </div>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Apply button functionality
+      document.querySelectorAll('form[data-apply]')?.forEach(function(f){
+        f.addEventListener('submit', function(ev){
+          ev.preventDefault();
+          var jobId = f.getAttribute('data-apply');
+          fetch('/jobs/' + jobId + '/apply-ajax', {method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}})
+            .then(r=>r.json())
+            .then(function(res){
+              if(res && res.applied){
+                var container = f.parentElement;
+                var span = document.createElement('span');
+                span.style.display = 'inline-block';
+                span.style.marginLeft = '6px';
+                span.innerHTML = '<button class="btn secondary" type="button" disabled>Applied</button>\
+                                  <a class="btn" style="margin-left:6px" href="/user/applications">Track</a>';
+                container.replaceChild(span, f);
+              } else if(res && res.status==='error') {
+                alert(res.message || 'Please login to apply.');
+                if(res.message && res.message.toLowerCase().includes('login')){ 
+                  window.location.href='/login'; 
+                } else if(res.message && (res.message.toLowerCase().includes('active application') || res.message.toLowerCase().includes('already have'))) {
+                  // Reload page to show disabled buttons and flash message
+                  window.location.reload();
+                }
+              }
+            }).catch(function(){ alert('Failed to apply. Please try again.'); });
+        });
+      });
+
+      // Voice Search Functionality using Web Speech API
+      const micButton = document.getElementById('micButton');
+      const searchInput = document.getElementById('searchInput');
+      const searchForm = document.getElementById('searchForm');
+      const voiceStatus = document.getElementById('voiceStatus');
+      const voiceStatusText = document.getElementById('voiceStatusText');
+      const stopVoiceButton = document.getElementById('stopVoiceButton');
+      
+      let recognition = null;
+      let isListening = false;
+
+      // Check if browser supports Web Speech API
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
+
+        recognition.onstart = function() {
+          isListening = true;
+          micButton.classList.add('listening');
+          voiceStatus.style.display = 'flex';
+          voiceStatusText.textContent = 'Listening... Speak now';
+          searchInput.placeholder = 'Listening...';
+        };
+
+        recognition.onresult = function(event) {
+          const transcript = event.results[0][0].transcript;
+          searchInput.value = transcript;
+          voiceStatusText.textContent = 'Processing: ' + transcript;
+          
+          // Auto-submit after a short delay
+          setTimeout(function() {
+            searchForm.submit();
+          }, 500);
+        };
+
+        recognition.onerror = function(event) {
+          console.error('Speech recognition error:', event.error);
+          let errorMsg = 'Error occurred. Please try again.';
+          
+          if (event.error === 'no-speech') {
+            errorMsg = 'No speech detected. Please try again.';
+          } else if (event.error === 'audio-capture') {
+            errorMsg = 'No microphone found. Please check your microphone.';
+          } else if (event.error === 'not-allowed') {
+            errorMsg = 'Microphone permission denied. Please allow microphone access.';
+          }
+          
+          voiceStatusText.textContent = errorMsg;
+          micButton.classList.remove('listening');
+          isListening = false;
+          
+          setTimeout(function() {
+            voiceStatus.style.display = 'none';
+            searchInput.placeholder = 'Search jobs by title, location, or description...';
+          }, 3000);
+        };
+
+        recognition.onend = function() {
+          isListening = false;
+          micButton.classList.remove('listening');
+          if (voiceStatusText.textContent === 'Listening... Speak now') {
+            voiceStatus.style.display = 'none';
+            searchInput.placeholder = 'Search jobs by title, location, or description...';
+          }
+        };
+
+        micButton.addEventListener('click', function() {
+          if (isListening) {
+            recognition.stop();
+          } else {
+            try {
+              recognition.start();
+            } catch (error) {
+              console.error('Error starting recognition:', error);
+              alert('Could not start voice recognition. Please try again.');
+            }
+          }
+        });
+
+        stopVoiceButton.addEventListener('click', function() {
+          if (isListening) {
+            recognition.stop();
+          }
+        });
+
+        // Allow Enter key to submit search
+        searchInput.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            searchForm.submit();
+          }
+        });
+      } else {
+        // Browser doesn't support Web Speech API
+        micButton.style.display = 'none';
+        console.warn('Web Speech API not supported in this browser');
+      }
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar-modern');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+  </script>
+</body>
+</html>

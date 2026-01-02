@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: nexthire-jobportal
+    runtime: java
+    plan: free
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar target/JobPortalApp-0.0.1-SNAPSHOT.jar
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: production
+      - key: JAVA_VERSION
+        value: 17
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: SPRING_MAIL_USERNAME
+        sync: false
+      - key: SPRING_MAIL_PASSWORD
+        sync: false
+      - key: APP_ADMIN_EMAIL
+        value: admin@next-hire.local
+      - key: APP_ADMIN_PASSWORD
+        value: admin@12345
+      - key: SPRING_THYMELEAF_CACHE
+        value: true
+      - key: SPRING_JPA_SHOW_SQL
+        value: false
+
+# Note: Render.com free tier uses PostgreSQL
+# If you need MySQL, use an external MySQL service or upgrade to paid plan
+# For PostgreSQL, update your application to use PostgreSQL driver
+databases:
+  - name: nexthire-db
+    plan: free
+    databaseName: jpadb
+    user: nexthire_user
+
